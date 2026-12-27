@@ -1,7 +1,7 @@
 <!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>YUJI PACPAC</title>
 <style>
-body{margin:0;background:#090923;display:grid;place-items:center;height:100dvh;overflow:hidden;touch-action:none}canvas{position:absolute}#game{width:min(100vw,100dvh);cursor:pointer}#sky{width:100%;height:100%}
-</style><canvas id=sky></canvas><canvas id=game width=1024 height=1024 aria-label="YUJI PACPAC 矢印キーまたはスワイプで移動、スペースで開始・一時停止、Mで消音"></canvas>
+body{margin:0;background:#090923;display:grid;place-items:center;height:100dvh;overflow:hidden;touch-action:none}canvas{position:absolute}#game{cursor:pointer}
+</style><canvas id=game width=1024 height=1024 aria-label="YUJI PACPAC 矢印キーまたはスワイプで移動、スペースで開始・一時停止、Mで消音"></canvas>
 <script>
 const c=game.getContext('2d'),art=new Image(),D=[[1,0],[0,1],[-1,0],[0,-1]],walls=new Set(),key=(x,y)=>y*23+x
 function line(x,y,a,b){for(let i=x;i<=a;i++)for(let j=y;j<=b;j++)for(let u of [i,22-i])for(let v of [j,14-j])walls.add(key(u,v))}
@@ -20,14 +20,14 @@ board()
 function start(){if(state==='over'){score=0;stage=1;lives=3;board()}if(state==='clear'){stage++;board()}if(state!=='pause')tune([330,494,659,784,988,784,1318]);state='play'}
 function audio(){ac??=new AudioContext();ac.resume()}
 function pause(){if(state==='play')state='pause';else if(state==='pause')start()}
-function direction(d){if(state==='ready')start();want=d;if((p.d+2)%4===d)p.d=d}
+function direction(d){if(tall)d=(d+3)%4;if(state==='ready')start();want=d;if((p.d+2)%4===d)p.d=d}
 onkeydown=e=>{let d=['arrowright','arrowdown','arrowleft','arrowup','d','s','a','w'].indexOf(e.key.toLowerCase());if(e.repeat)return;audio();if(d>=0)direction(d%4);if(e.code==='Space')state==='play'?pause():start();if(e.code==='KeyM')toggle();if(e.code==='Escape')pause()}
 function toggle(){mute=!mute;sound(660,990)}
 let origin
 game.onpointerdown=e=>{audio();origin=[e.clientX,e.clientY];game.setPointerCapture(e.pointerId)}
-game.onpointerup=e=>{if(!origin)return;let dx=e.clientX-origin[0],dy=e.clientY-origin[1],r=game.getBoundingClientRect(),x=(e.clientX-r.left)*1024/r.width,y=(e.clientY-r.top)*1024/r.width;origin=null
+game.onpointerup=e=>{if(!origin)return;let dx=e.clientX-origin[0],dy=e.clientY-origin[1],r=game.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*W/r.width;origin=null
 if(Math.max(Math.abs(dx),Math.abs(dy))>12)return direction(Math.abs(dx)>Math.abs(dy)?dx>0?0:2:dy>0?1:3)
-if(y<240&&x>875)x>961?pause():toggle();else if(state!=='play')start();else if(y>880)pause()}
+if(y>=hy&&y<hy+65*hs&&x>hx+875*hs)x>hx+961*hs?pause():toggle();else if(state!=='play')start();else if(y>foot)pause()}
 onblur=()=>{if(state==='play')pause()}
 function move(q,n,i){
 while(n>1e-7){
@@ -59,17 +59,6 @@ else if(shield<=0){sound(780,48,.75,0,'sawtooth');state=--lives?'ready':'over';p
 }}
 if(score>best){best=score;try{localStorage.moonBest=score}catch{}}
 if(!stars.size&&!dots.size&&lives>0){state='clear';tune([392,494,587,784,988,1175,1568])}}
-function skyDraw(){let s=sky.getContext('2d'),w=sky.width=innerWidth,h=sky.height=innerHeight,b=Math.min(w,h),l=(w-b)/2
-s.fillStyle='#090923';s.fillRect(0,0,w,h)
-for(let i=0;i<360;i++){s.fillStyle=['#a492cf','#fff','#6554ab'][i%3];s.fillRect((i*137.35)%w,(i*i*17.87)%h,2,2)}
-for(let i=0;i<2;i++){if(l<b*.1){
-let gap=(h-b)/2
-if(gap>b*.18){
-let u=Math.min(gap/500,b/790)
-s.drawImage(art,i?1289:0,0,247,480,i?w-247*u:0,gap-480*u,247*u,480*u)
-s.drawImage(art,i?1289:0,610,247,414,i?w-247*u:0,h-414*u,247*u,414*u)}
-continue}
-let a=Math.min(l+b*.04,b*.32);s.drawImage(art,i?1289:0,0,247,1024,i?w-a:0,0,a,h)}}
 const crop=(x,y,w,h,a=x-256,b=y,W=w,H=h)=>c.drawImage(art,x,y,w,h,a,b,W,H)
 function label(t,x,y,size=30,color='#ffda43'){c.fillStyle=color;c.font='900 '+size+'px monospace';c.textAlign='center';c.fillText(t,x,y)}
 function box(x,y,w,h,r=12){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle='#100927';c.fill();c.strokeStyle='#de97ff';c.lineWidth=5;c.shadowColor='#9c00ff';c.shadowBlur=12;c.stroke();c.shadowBlur=0}
@@ -119,28 +108,68 @@ function paintLogo(){
  }
 }
 paintLogo()
+let W,H,tall,hx,hy,hs,foot
+function resize(){
+ tall=innerHeight>innerWidth*1.35
+ W=tall?620:932
+ H=tall?1090:730
+ hs=tall?.605:.65
+ hx=tall?0:264
+ hy=tall?64:4
+ foot=H-(tall?60:52)
+ const scale=Math.min(innerWidth/W,innerHeight/H)
+ game.style.width=W*scale+'px'
+ game.style.height=H*scale+'px'
+ const density=Math.max(1,Math.min(3,scale*devicePixelRatio))
+ game.width=Math.round(W*density)
+ game.height=Math.round(H*density)
+ c.scale(game.width/W,game.height/H)
+}
+function sprite(x,y,w,h,a,b,width,height){
+ c.save()
+ c.translate(a,b)
+ if(tall)c.rotate(-Math.PI/2)
+ crop(x,y,w,h,-width/2,-height/2,width,height)
+ c.restore()
+}
 function draw(t){
-c.clearRect(0,0,1024,1024);c.drawImage(logo,0,0)
+c.clearRect(0,0,W,H)
+c.drawImage(logo,tall?110:4,3,tall?400:252,tall?60:40)
+c.save()
+c.translate(hx,hy);c.scale(hs,hs);c.translate(0,-168)
 crop(278,168,1012,62,6,168,1012,62)
 for(let [x,w,v] of [[137,148,score],[448,155,best],[777,64,stage]]){c.fillStyle='#100923';c.fillRect(x,182,w,34);label(String(v).padStart(w===64?2:6,'0'),x+w/2,210,32)}
 if(mute){c.strokeStyle='#ff5868';c.beginPath();c.moveTo(913,180);c.lineTo(946,217);c.stroke()}
+c.restore()
+c.save()
+c.translate(W/2,tall?567:363)
+if(tall)c.rotate(Math.PI/2)
+c.translate(-505,-543.5)
 box(50,246,910,595,15)
 c.lineCap='round'
 let path=new Path2D()
 for(let k of walls){let x=k%23,y=Math.floor(k/23);for(let j of [0,1])if(walls.has(k+(j?23:1))){path.moveTo(X(x),Y(y));path.lineTo(X(x+1-j),Y(y+j))}}
 for(let [w,color] of [[31,'#9023ed'],[26,'#dfa0ff'],[20,'#411279'],[15,'#220b4c']]){c.strokeStyle=color;c.lineWidth=w;c.shadowColor='#991aff';c.shadowBlur=w===31?13:0;c.stroke(path)}
 c.fillStyle='#fff2c8';for(let k of dots)c.fillRect(X(k%23)-3,Y(Math.floor(k/23))-3,6,6)
-for(let k of stars){let n=37+4*Math.sin(t/180);crop(416,337,51,52,X(k%23)-n/2,Y(Math.floor(k/23))-n/2,n,n)}
-foes.forEach((q,i)=>{if(q.sleep>0)return;c.globalAlpha=power?.48:1;crop(...[[738,337,64,65],[437,516,64,64],[1039,516,64,64]][i],X(q.x)-19,Y(q.y)-19,38,38);c.globalAlpha=1})
+for(let k of stars){let n=37+4*Math.sin(t/180);sprite(416,337,51,52,X(k%23),Y(Math.floor(k/23)),n,n)}
+foes.forEach((q,i)=>{if(q.sleep>0)return;c.globalAlpha=power?.48:1;sprite(...[[738,337,64,65],[437,516,64,64],[1039,516,64,64]][i],X(q.x),Y(q.y),38,38);c.globalAlpha=1})
 if(shield>0&&state==='play'&&t%240<90)c.globalAlpha=.55
-crop(739,733,59,72,X(p.x)-19,Y(p.y)-23+Math.sin(t/90)*1.5,38,46);c.globalAlpha=1
+sprite(739,733,59,72,X(p.x),Y(p.y)+Math.sin(t/90)*1.5,38,46);c.globalAlpha=1
+c.restore()
+c.save()
+c.translate(W/2-505,(tall?567:363)-544)
 if(state==='ready')crop(633,505,274,87,368,501)
 else if(state!=='play'){box(328,504,354,80);label({pause:'PAUSED',over:'GAME OVER',clear:'STAGE CLEAR'}[state],505,559,44)}
-for(let i=0;i<lives;i++)crop(339,892,90,88,73+i*95,877)
+c.restore()
+c.save()
+c.translate(12,foot);c.scale(.54,.54);c.translate(0,-877)
+for(let i=0;i<lives;i++)crop(339,892,90,88,i*95,877)
+c.translate((W-24)/.54-938,0)
 if(state==='ready')crop(719,891,497,89,441,877)
 else label(state==='play'?power?'★ '+power.toFixed(1)+'s  SPACE 一時停止':'← ↑ ↓ →   SPACE 一時停止':state==='pause'?'SPACE 再開':state==='clear'?'SPACE 次へ':'SPACE リトライ',685,938,32)
+c.restore()
 }
 let last=0
 function frame(t){if(state==='play')tick(Math.min(.04,(t-last)/1000));last=t;draw(t);requestAnimationFrame(frame)}
-art.onload=()=>{skyDraw();onresize=skyDraw;requestAnimationFrame(frame)};art.src='art.png'
+art.onload=()=>{resize();onresize=resize;requestAnimationFrame(frame)};art.src='art.png'
 </script></html>
