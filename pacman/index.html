@@ -1,7 +1,7 @@
-<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MOON MAZE</title>
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>YUJI PACPAC</title>
 <style>
 body{margin:0;background:#090923;display:grid;place-items:center;height:100dvh;overflow:hidden;touch-action:none}canvas{position:absolute}#game{width:min(100vw,100dvh);cursor:pointer}#sky{width:100%;height:100%}
-</style><canvas id=sky></canvas><canvas id=game width=1024 height=1024 aria-label="ムーンメイズ 矢印キーまたはスワイプで移動、スペースで開始・一時停止、Mで消音"></canvas>
+</style><canvas id=sky></canvas><canvas id=game width=1024 height=1024 aria-label="YUJI PACPAC 矢印キーまたはスワイプで移動、スペースで開始・一時停止、Mで消音"></canvas>
 <script>
 const c=game.getContext('2d'),art=new Image(),D=[[1,0],[0,1],[-1,0],[0,-1]],walls=new Set(),key=(x,y)=>y*23+x
 function line(x,y,a,b){for(let i=x;i<=a;i++)for(let j=y;j<=b;j++)for(let u of [i,22-i])for(let v of [j,14-j])walls.add(key(u,v))}
@@ -74,8 +74,53 @@ const crop=(x,y,w,h,a=x-256,b=y,W=w,H=h)=>c.drawImage(art,x,y,w,h,a,b,W,H)
 function label(t,x,y,size=30,color='#ffda43'){c.fillStyle=color;c.font='900 '+size+'px monospace';c.textAlign='center';c.fillText(t,x,y)}
 function box(x,y,w,h,r=12){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle='#100927';c.fill();c.strokeStyle='#de97ff';c.lineWidth=5;c.shadowColor='#9c00ff';c.shadowBlur=12;c.stroke();c.shadowBlur=0}
 const X=x=>87+x*38,Y=y=>277+y*38
+// Cache the beveled pixel lettering separately from the gameplay sprites.
+const logo=document.createElement('canvas')
+logo.width=1024
+logo.height=161
+function paintLogo(){
+ const ctx=logo.getContext('2d')
+ const glyphs={
+ Y:[17,17,17,14,4,4,4],U:[17,17,17,17,17,17,14],
+ J:[31,2,2,2,2,18,12],I:[31,4,4,4,4,4,31],
+ P:[30,17,17,30,16,16,16],A:[14,17,17,31,17,17,17],
+ C:[15,16,16,16,16,16,15]}
+ const face=new Path2D()
+ let offset=0
+ for(const letter of document.title){
+   if(letter===' '){offset+=42;continue}
+   glyphs[letter].forEach((bits,y)=>{
+     for(let x=0;x<5;x++)if(bits&(16>>x))face.rect(offset+x*14,y*14,14,14)
+   })
+   offset+=84
+ }
+ ctx.save()
+ ctx.transform(1,0,-.32,1,96,14)
+ const gold=ctx.createLinearGradient(0,0,0,98)
+ for(const [y,color] of [[0,'#fffce7'],[.47,'#ffebab'],[.48,'#ffdb2d'],[1,'#ff9514']])gold.addColorStop(y,color)
+ ctx.lineJoin='round'
+ for(let depth=21;depth>=0;depth--){
+   ctx.save()
+   ctx.translate(depth*.62,depth)
+   ctx.strokeStyle=ctx.fillStyle=depth===0?gold:depth<4?'#fff286':depth<16?'#a622e3':'#5b0da1'
+   ctx.lineWidth=4
+   ctx.stroke(face);ctx.fill(face);ctx.restore()
+ }
+ ctx.restore()
+ ctx.fillStyle='#bf66ff'
+ ctx.beginPath();ctx.moveTo(170,154);ctx.quadraticCurveTo(540,123,840,145);ctx.lineTo(826,156);ctx.quadraticCurveTo(525,136,170,154);ctx.fill()
+ for(const [x,y,r] of [[44,43,21],[24,87,9],[976,58,20],[952,118,12]]){
+   ctx.fillStyle='#ffce36'
+   for(let i=-r;i<=r;i+=2){
+     const w=2+Math.round(r*.48*(1-Math.abs(i)/r)**4)*2
+     ctx.fillRect(x-w,y+i,w*2,2)
+   }
+   ctx.fillStyle='#fffbd9';ctx.fillRect(x-3,y-5,6,10)
+ }
+}
+paintLogo()
 function draw(t){
-c.clearRect(0,0,1024,1024);crop(30+256,0,997,161,14,0,996,161)
+c.clearRect(0,0,1024,1024);c.drawImage(logo,0,0)
 crop(278,168,1012,62,6,168,1012,62)
 for(let [x,w,v] of [[137,148,score],[448,155,best],[777,64,stage]]){c.fillStyle='#100923';c.fillRect(x,182,w,34);label(String(v).padStart(w===64?2:6,'0'),x+w/2,210,32)}
 if(mute){c.strokeStyle='#ff5868';c.beginPath();c.moveTo(913,180);c.lineTo(946,217);c.stroke()}
