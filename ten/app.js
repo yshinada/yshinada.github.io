@@ -56,14 +56,12 @@ function read(birth,today){
     const year=start+i,p=phase(year);
     return '<div class="'+(p<2?'active':p===2?'after':'')+(year===current?' now':'')+'"><b>'+year+'年'+'</b><span class="age">'+(year<birthYear?'出生前':(year-birthYear)+'歳')+'</span><br>'+(['天中殺1年目','天中殺2年目','天中殺明け'][p]||'通常期')+'</div>';
   }).join('');
-  const advice=[
-    [['気になる資格の勉強を始める','睡眠や食事のリズムを整える','使っていない物や予定を整理する','将来やりたいことを書き出す','身近な人に感謝を伝える'],['勢いだけで退職を決める','準備が整う前に独立する','予算を超える買い物をする','一人で大きな決断を抱え込む']],
-    [['続けてきたことの成果を振り返る','働き方や暮らしの優先順位を見直す','来年始めたいことを小さく試す','信頼できる人に計画を話す'],['焦って結論を出す','休む時間を削って予定を詰め込む','条件をよく読まずに契約する']],
-    [['温めていた計画を一つ選んで始める','興味のある分野の人に会う','新しい習慣を一週間試す'],['一度にいくつもの目標を追う','遅れを取り戻そうと無理をする','勢いで予算を増やす']],
-    [['今年かなえたい目標を一つ決める','興味のある講座や集まりに参加する','毎月、進み具合を振り返る','支えてくれる人に感謝を伝える'],['周囲と比べて進路を決める','休息を後回しにする','費用や時間を確かめずに引き受ける']]
-  ][Math.min(pos,3)];
-  el('advice').textContent='今年のおすすめの過ごし方';
-  ['yes','care'].forEach((id,i)=>el(id).innerHTML=advice[i].map(t=>'<li>'+t+'</li>').join(''));
+  // Keep the preceding two years visible during the first year after the cycle.
+  const cycleStart=pos===2?current-2:first;
+  document.querySelectorAll('#tips h3 span').forEach((label,i)=>{
+    const year=cycleStart+i;
+    label.textContent=year+'年'+(year===current?'（今年）':'');
+  });
 }
 el('birth').onsubmit=e=>{
   e.preventDefault();
