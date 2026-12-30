@@ -1,64 +1,94 @@
 *{box-sizing:border-box}
-body{margin:0;color:#17163d;font:16px/1.75 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif}
-header,header a,header button,.fields,label{display:flex;align-items:center}
-header{justify-content:space-between;height:80px;padding:0 6%}
-header a{gap:6px;color:inherit;text-decoration:none;font:bold 32px Arial;letter-spacing:-1.4px}
+body{margin:0;background:#faf9ff;color:#19183d;font:16px/1.5 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif}
+header,header a,form,.fields,label,fieldset{display:flex;align-items:center}
+header,main{width:min(1120px,92%);margin:auto}
+header{justify-content:space-between;height:clamp(54px,8svh,84px)}
+header a{gap:8px;font-weight:750;font-size:21px;color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
-header button{font-size:14px;font-weight:600;gap:8px}
-header span{border:1.5px solid;border-radius:50%;width:19px;line-height:17px}
-#intro{min-height:calc(100svh - 80px);background:#eee8fc url(orbit.jpg) center/cover;display:grid;align-items:center;padding:60px 8%}
-form{width:min(40vw,490px)}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(52px,5.6vw,88px);letter-spacing:.04em;line-height:1.3;font-weight:800}
-form p{margin:20px 0 38px;font-size:17px;color:#454267}
-fieldset{padding:0;margin:0;border:0;min-width:0}
-legend{font-size:14px;font-weight:600;margin-bottom:10px}
-.fields{gap:12px}
-label{background:#ffffffef;border-radius:12px;flex:1;padding:0 15px 0 4px;min-width:0;box-shadow:0 3px 12px #45388708;border:1px solid #e6def8}
-label:first-child{flex:1.45}
-input,select{width:100%;min-width:0;height:60px;text-align:center;font:bold 21px Arial}
-input{cursor:text}
-select{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23746498' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 5px center;padding-right:14px}
-.primary{position:relative;background:linear-gradient(105deg,#7951e6,#6550df);color:white;border-radius:12px;width:100%;height:60px;font-weight:bold;letter-spacing:.12em;font-size:18px;margin-top:20px;box-shadow:0 8px 22px #593fc427}
-.primary span{position:absolute;right:24px;font-size:25px;top:7px}
-.primary:hover{filter:brightness(.91)}
-small,.note{display:block;font-size:13px;color:#635e7c;margin-top:14px}
-form small{text-align:center}
-#error{color:#96234c}
-dialog{max-width:min(90%,480px);border:0;border-radius:22px;color:inherit;padding:32px}
-dialog p{margin-top:16px}dialog::backdrop{background:#1a15485c}
-article{width:min(100% - 40px,980px);margin:16px auto 70px}
-.summary{background:#eee8fc url(orbit.jpg) center 46%/cover;padding:38px 5%;border-radius:24px}
-#dob{font-size:14px}
-#type{font-size:clamp(25px,4vw,44px);margin:8px 0 18px}
-#type em{font-size:16px;font-style:normal;margin-left:8px}
-h2{font-size:22px;line-height:1.5}
-article>h2{margin:38px 0 16px}
-#status{font-size:19px;color:#5637ab;margin-bottom:6px}
-#years,.columns{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-#years div{border-radius:14px;background:#f6f5fb;padding:16px 2px;text-align:center;font-size:14px}
-#years b{display:block;font-size:17px}
-#years .active{background:#e6dcff;color:#5131a6}
-#years .after{background:#dcf5ee;color:#206459}
+#help{font-size:14px}#help span{display:inline-block;border:1px solid;border-radius:50%;width:19px;line-height:17px}
+form{gap:16px;flex-wrap:wrap;padding:10px 0 18px}
+fieldset{border:0;padding:0;margin:0;min-width:0;gap:20px}
+legend{float:left;font-size:14px;font-weight:bold}
+.fields{gap:10px}
+label{gap:6px;padding:0 12px;background:white;border:1px solid #ded9ef;border-radius:10px;font-size:14px}
+select,input{height:44px;text-align:center;font:bold 18px Arial;width:60px}
+input{width:80px;cursor:text}
+.primary,#openTips{border-radius:10px;background:linear-gradient(105deg,#7951e6,#6550df);color:white;font-weight:bold;padding:0 40px;height:46px}
+button:hover{filter:brightness(.9)}
+#error{color:#a42849;font-size:14px}#error:empty{display:none}
+h1,h2,h3,p,ul{margin:0}
+.summary{padding:clamp(16px,2.6svh,32px) 3%;background:linear-gradient(90deg,#eee6ff 40%,transparent 72%),url(orbit.jpg) right 47%/auto 187% no-repeat,#eee6ff;border-radius:20px}
+#dob,small,.note{font-size:13px;color:#605b77}
+#type{font-size:clamp(28px,4.5svh,44px)}
+em{font-size:16px;font-style:normal}
+h2{font-size:18px;margin-bottom:12px}
+#status{color:#5835ad;margin:2px 0 6px}
+.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:3%;margin:clamp(14px,2.6svh,30px) 0 12px}
+#years{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#years div{border-radius:10px;background:#efedf8;padding:clamp(4px,calc(3svh - 16px),16px) 0;text-align:center;font-size:13px}
+#years b{display:block;font-size:15px}
+#years .active{background:#e4d9ff;color:#5131a6}
+#years .after{background:#d8f3eb;color:#186151}
 #years .now{box-shadow:inset 0 0 0 2px #805ae7}
-.columns{grid-template-columns:1fr 1fr;gap:20px}
-section{padding:26px;background:#f6f3ff;border-radius:18px}
-section+section{background:#fff5ee}
-ul{padding:0;margin:12px 0 0;list-style:none}
-li{padding-left:24px;position:relative;margin-top:8px}
-li:before{content:'✓';color:#7046d8;position:absolute;left:0}
-section+section li:before{content:'◇';color:#b05a31}
-#back{display:block;max-width:330px;margin:32px auto}
-@media(max-aspect-ratio:6/5){#intro{background-size:100% 100%}}
+small{display:block;margin-top:8px}
+.columns{display:grid;gap:10px}
+section{padding:12px 18px;background:#f1edff;border-radius:14px;font-size:14px;line-height:1.65}
+section+section{background:#fff0e6}
+ul{padding:0;list-style:none;margin-top:4px}
+li:before{content:'✓';color:#7046d8;margin-right:9px}
+section+section li:before{content:'◇';color:#a54f27}
+dialog{max-width:min(94%,490px);border:0;border-radius:20px;color:inherit;padding:24px}
+dialog p{margin:14px 0}dialog button{margin-top:12px;width:100%}dialog::backdrop{background:#19163780}
+#openTips{display:none}
+@media(max-height:760px){
+form{padding:0 0 10px}.summary{padding-block:10px}section{padding:8px 14px;line-height:1.5}.layout{margin:12px 0}h2{margin-bottom:6px}
+}
+@media(max-width:940px),(max-height:690px){
+.layout{display:block}.layout #tips{display:none}#openTips{display:block;width:100%;margin-top:12px;font-size:14px;background:#eae4ff;color:#5033a1;padding:0 6px}
+main,header{max-width:740px}
+form{gap:8px}fieldset{gap:8px}
+}
 @media(max-width:760px){
-header{height:64px;padding:0 5%}header a{font-size:25px}svg{width:37px}
-#intro{display:block;padding:0 6% 42px;min-height:calc(100svh - 64px);background:linear-gradient(transparent 48vw,#eee7fc 74vw) top/100% 100% no-repeat,url(orbit.jpg) right top/139% auto no-repeat,#eee7fc;background-position:center top,106% -4vw}
-form{width:min(100%,460px);margin:auto;padding-top:68vw}
-h1{font-size:42px;text-align:center}
-form p{text-align:center;font-size:15px;margin:12px 0 26px}
-.fields{gap:7px}label{padding-right:8px;font-size:14px}input,select{font-size:18px;height:52px}
-article{margin-top:4px;width:90%}.summary{background:linear-gradient(90deg,#efe8ff 15%,#efe8ffb5),url(orbit.jpg) right center/cover;padding:24px 16px;font-size:14px}
-#type{text-align:left}#type em{font-size:13px}#status{font-size:16px}
-#years{grid-template-columns:repeat(3,1fr);gap:7px}#years b{font-size:14px}#years div{font-size:12px}
-.columns{grid-template-columns:1fr}section{padding:20px;font-size:15px}h2{font-size:19px}
+header{height:54px}header a{font-size:17px}svg{width:34px}
+form{padding:0 0 12px;align-items:end}
+fieldset{display:block;flex:1}legend{float:none;font-size:12px;margin-bottom:4px}
+.fields{gap:5px}label{padding:0 4px;flex:1;min-width:0;gap:0;font-size:12px}
+label:first-child{flex:1.25}
+input,select{width:100%;min-width:0;font-size:16px;height:40px}
+form .primary{padding:0 12px;height:42px;font-size:15px}form span{display:none}
+.summary{padding:14px;background-size:auto,auto 110%;background-position:center,right -56px top;background-image:linear-gradient(90deg,#eee6ff 35%,#eee6ff55 100%),url(orbit.jpg);font-size:13px}
+#type{font-size:24px}em,#dob{font-size:12px}h2{font-size:16px;margin-bottom:8px}#status{font-size:15px}
+#years{gap:4px}#years div{font-size:clamp(10px,2.75vw,13px);padding:clamp(5px,calc(6svh - 37px),17px) 0}
+#years b{font-size:clamp(12px,3.4vw,15px)}
+#years .now span{display:none}#years .now b{color:#603ec4}
+small,.note{font-size:11px}.layout{margin:14px 0 8px}
+}
+@media(max-height:700px){
+header{height:42px}.summary{padding-block:8px}.layout{margin:8px 0}#openTips{height:36px;margin-top:6px}small{margin-top:4px}
+}
+@media(max-width:360px),(max-height:635px){
+.summary{padding:6px 8px;font-size:12px}
+#status{margin:0;font-size:14px}#type{font-size:21px}
+#years div{padding:3px 0;line-height:1.35}
+.layout h2{margin-bottom:4px;font-size:15px}
+form{padding-bottom:6px}
+small{letter-spacing:-.04em}
+}
+@media(max-height:610px){
+.note{display:none}
+}
+@media(min-width:761px) and (max-height:690px){
+.summary{font-size:14px}#type{font-size:23px}#years div{padding:2px 0}
+}
+@media(max-height:810px) and (min-width:941px){
+section{padding-block:8px;line-height:1.5}
+}
+@media(max-height:540px) and (min-width:630px){
+header{height:38px}form{padding:0 0 6px}fieldset{display:flex}legend{display:none}
+main,header{width:96%;max-width:920px}
+article:not([hidden]){display:grid;grid-template-columns:40% 58%;gap:2%}
+.summary{background:#eee6ff;padding:10px;font-size:12px}
+#type{font-size:20px}#status{font-size:14px}
+.layout{margin:0}.layout h2{font-size:14px}#years div{font-size:10px;padding:2px 0;line-height:1.2}#years b{font-size:12px}
+small{font-size:10px}#openTips{height:30px}#years .now span{display:none}
 }

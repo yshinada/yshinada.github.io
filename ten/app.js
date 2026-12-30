@@ -6,12 +6,12 @@ el('month').value='10';
 el('day').value='21';
 el('help').onclick=()=>el('info').showModal();
 el('close').onclick=()=>el('info').close();
-el('back').onclick=()=>{
-  el('result').hidden=true;
-  el('intro').style.display='';
-  el('year').select();
-  window.scrollTo(0,0);
+el('openTips').onclick=()=>{
+  el('more').prepend(el('tips'));
+  el('more').showModal();
 };
+el('done').onclick=()=>el('more').close();
+el('more').onclose=()=>document.querySelector('.layout').append(el('tips'));
 const DAY=86400000;
 const mod=(a,b)=>(a%b+b)%b;
 const term=(year,month=2)=>Date.UTC(year,month-1,terms[year][month/2-1]);
@@ -37,7 +37,7 @@ function read(birth,today){
   const start=current-12;
   el('years').innerHTML=Array.from({length:25},(_,i)=>{
     const year=start+i,p=phase(year);
-    return '<div class="'+(p<2?'active':p===2?'after':'')+(year===current?' now':'')+'"><b>'+year+'年'+(year===current?'・今年':'')+'</b>'+(['天中殺 1年目','天中殺 2年目','天中殺明け'][p]||'通常期')+'</div>';
+    return '<div class="'+(p<2?'active':p===2?'after':'')+(year===current?' now':'')+'"><b>'+year+'年'+(year===current?'<span>・今年</span>':'')+'</b>'+(['天中殺1年目','天中殺2年目','天中殺明け'][p]||'通常期')+'</div>';
   }).join('');
   const advice=[
     [['気になる資格の勉強を始める','睡眠や食事のリズムを整える','使っていない物や予定を整理する','将来やりたいことを書き出す','身近な人に感謝を伝える'],['勢いだけで退職を決める','準備が整う前に独立する','予算を超える買い物をする','一人で大きな決断を抱え込む']],
@@ -53,12 +53,13 @@ el('birth').onsubmit=e=>{
   const raw=el('year').value.normalize('NFKC'), y=Number(raw),m=+el('month').value,d=+el('day').value;
   const birth=Date.UTC(y,m-1,d),today=Math.floor((Date.now()+9*3600000)/DAY)*DAY;
   if(!/^[1-9][0-9]{3}$/.test(raw)||!m||!d||new Date(birth).getUTCDate()!==d||birth>today){
+    el('result').hidden=true;
     el('error').textContent='西暦4桁と、今日までの正しい月日を入力してください。';
     return;
   }
   el('error').textContent='';
   read(birth,today);
-  el('intro').style.display='none';
   el('result').hidden=false;
   window.scrollTo(0,0);
 };
+el('birth').requestSubmit();
