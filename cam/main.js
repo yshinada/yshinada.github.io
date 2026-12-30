@@ -10,7 +10,6 @@ const cameras=[
  ['手稲山・山頂','テイネ','E1HhzY5UYAc',3],
  ['白樺ゲレンデ','テイネ','xDwEdlGaE8U',3],
  ['札幌国際・山頂','札幌国際','VAk7UFCmtkc',3],
- ['新千歳ターミナル','STV','uvNVpMKG8rw',4],
  ['新千歳・離着陸','STVニュース','3SKn4LgGJk8',4],
  ['新千歳空港','HTB','Azbdr5jbN6o',4]
 ];
@@ -61,7 +60,7 @@ async function weather(){
  }catch{$('weather').textContent='天気取得不可'}
 }
 weather();setInterval(weather,900000);
-let size=14,page=0,muted=true,playing=false,previous=14,group=cameras,version=0;
+let size=cameras.length,page=0,muted=true,playing=false,previous=cameras.length,group=cameras,version=0;
 const players=new Map();
 let apiReady=false,returnPlaying=false;
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;document.querySelectorAll('.screen[data-pending]').forEach(mount)};
@@ -128,12 +127,12 @@ function render(){
   }
  });
 }
-for(const n of [1,4,9,14]){
+for(const n of [1,4,9,cameras.length]){
  const b=document.createElement('button');b.value=n;b.innerHTML=icon(n)+n+'画面';
  b.onclick=()=>{if(n===size)return;if(n===1){previous=size;returnPlaying=playing;}page=Math.floor(page*size/n);size=n;render()};
  $('modes').append(b);
 }
-$('area').onchange=()=>{const area=$('area').selectedIndex;group=cameras.filter(c=>!area||c[3]===area);page=0;size=area?group.length<=4?4:9:14;render()};
+$('area').onchange=()=>{const area=$('area').selectedIndex;group=cameras.filter(c=>!area||c[3]===area);page=0;size=area?group.length<=4?4:9:cameras.length;render()};
 $('play').onclick=()=>{playing=!playing;render()};
 $('mute').onclick=()=>{muted=!muted;for(const p of players.values())muted?p.mute():p.unMute();controls()};
 function move(d){const n=Math.ceil(group.length/size);page=(page+d+n)%n;render();window.scrollTo(0,0)}
