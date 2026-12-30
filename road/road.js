@@ -68,7 +68,7 @@ function show(html,wide=false){
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
-dialog.onclose=()=>{$('detail').replaceChildren()};
+dialog.onclose=()=>{$('detail').replaceChildren();if(!playing)observeFirst()};
 $('close').onclick=()=>dialog.close();
 dialog.onclick=e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()};
 function frame(c){
@@ -76,7 +76,27 @@ function frame(c){
  f.src='https://www.youtube.com/embed/'+c.id+'?playsinline=1&autoplay=1&mute=1&rel=0';
  f.title=c.name;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;return f;
 }
+// Only one visible preview starts automatically. Other streams need a user action.
+const autoObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const tile=entry.target;
+  if(!tile.isConnected||playing||dialog.open||entry.intersectionRatio<=.5)continue;
+  const preview=tile.querySelector('.thumb');
+  if(!preview)continue;
+  autoObserver.disconnect();
+  preview.replaceWith(frame(camera(tile.dataset.camera)));
+  break;
+ }
+},{threshold:.51});
+function observeFirst(){
+ autoObserver.disconnect();
+ const tile=wall.querySelector('.firstVideo');
+ if(tile&&!dialog.open&&!playing)autoObserver.observe(tile);
+}
 function details(c){
+ autoObserver.disconnect();
+ const running=wall.querySelector('.firstVideo iframe');
+ if(running&&!playing)running.replaceWith(firstPreview);
  if(playing){playing=false;cards()}
  show('<h2>'+c.name+'</h2><p>'+c.area+'　'+c.route+'　'+c.sub+'</p><div id="viewer"></div><div class="meta"><strong id="weatherHere"></strong><button id="fav"></button></div>'+ext(c.url,video(c)?'YouTubeで開く':c.kind==='高速'?'ドラぷらで「'+c.name+'」の道路画像を見る':'国土交通省で道路画像を見る')+(c.kind==='画像'?ext(officialMap(c),'画像が出ない場合は国交省の地図で中央のカメラを選択'):'')+'<p>位置は'+(c.kind==='画像'?'国土交通省の公開座標':'撮影エリアの目安')+'です。降雪は直近15分間の推定値です。</p>',video(c));
  if(video(c))$('viewer').append(frame(c));
@@ -107,7 +127,10 @@ function bookmarks(){
  $('saved').textContent='☆ お気に入り '+list.childElementCount;
  $('saved').setAttribute('aria-pressed',onlySaved);
 }
+let firstPreview;
 function cards(){
+ autoObserver.disconnect();
+ firstPreview=null;
  const pages=Math.max(1,Math.ceil(results.length/size));
  page=Math.min(page,pages-1);
  visible=results.slice(page*size,(page+1)*size);
@@ -127,6 +150,10 @@ function cards(){
     button.innerHTML='<img alt="" src="https://i.ytimg.com/vi/'+c.id+'/hqdefault_live.jpg"><span class="tag">● LIVE</span>';
     const img=button.firstChild;img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+c.id+'/hqdefault.jpg'};
    }else button.innerHTML='<em>'+c.area+'　'+c.route+'</em><b>'+c.name+'</b><span>'+c.sub+'</span>';
+   if(video(c)){
+    item.dataset.camera=c.id;
+    if(!firstPreview){firstPreview=button;item.classList.add('firstVideo')}
+   }
    button.onclick=()=>details(c);item.append(button);
   }
   const cap=document.createElement('div');cap.className='caption';
@@ -136,6 +163,7 @@ function cards(){
   }else cap.innerHTML='<a class="title" href="'+c.url+'" target="_blank" rel="noopener">'+(c.kind==='高速'?'ドラぷら':'国交省')+'で画像を見る ↗</a>';
   const b=document.createElement('button');b.className='star';star(b,c);cap.append(b);item.append(cap);wall.append(item);
  }
+ observeFirst();
 }
 function filter(reset=true){
  if(reset)page=0;
@@ -165,5 +193,12 @@ $('route').onchange=()=>filter();$('query').oninput=()=>filter();
 $('saved').onclick=()=>{onlySaved=!onlySaved;filter()};
 $('clear').onclick=()=>{onlySaved=false;area='全道';type='すべて';$('route').value=$('query').value='';filter()};
 $('prev').onclick=()=>{page--;cards()};$('next').onclick=()=>{page++;cards()};
-$('start').onclick=()=>{playing=!playing;cards()};
+$('start').onclick=()=>{
+ if(playing){playing=false;cards();return}
+ autoObserver.disconnect();
+ playing=true;
+ wall.classList.add('playing');
+ wall.querySelectorAll('.thumb').forEach(button=>button.replaceWith(frame(camera(button.parentElement.dataset.camera))));
+ $('start').textContent='一覧に戻る';
+};
 filter();

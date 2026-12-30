@@ -2,8 +2,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HOKKAIDO ROAD LIVE｜北海道道路カメラ</title>
-<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="road.css">
-<script defer src="leaflet.js"></script><script defer src="cluster.js"></script><script defer src="cameras.js"></script><script defer src="road.js"></script>
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="road.css?v=2">
+<script defer src="leaflet.js"></script><script defer src="cluster.js"></script><script defer src="cameras.js"></script><script defer src="road.js?v=2"></script>
 </head><body>
 <header><h1><svg viewBox="0 0 60 34" width="51" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M1 25 19 8l6 5L35 2l23 23M12 17l7-2 3 2 4-3 4 2 5-4 6 3 4-1"/><path fill="currentColor" stroke="none" d="M31 17Q20 22 35 24Q43 26 8 33H29Q57 26 37 22Q27 21 31 17"/></svg>HOKKAIDO ROAD LIVE</h1>
 <div id="weather"><select id="city" aria-label="天気の地域"></select><span id="conditions">天気を取得中</span></div>
@@ -15,7 +15,7 @@
 <div class="favorites"><strong>お気に入り</strong><div id="bookmarks"></div></div>
 </aside>
 <section><div class="bar"><strong id="total"></strong><button id="start">一括再生</button><div class="right"><button id="prev" aria-label="前のページ">‹</button><span id="page"></span><button id="next" aria-label="次のページ">›</button></div></div><div id="wall"></div>
-<p id="hint">映像を選ぶと拡大します。道路画像は国土交通省・NEXCO東日本の公式ページで確認できます。</p></section></main>
+<p id="hint">先頭の動画はミュートで自動再生します。地点名を選ぶと拡大します。道路画像は国土交通省・NEXCO東日本の公式ページで確認できます。</p></section></main>
 <footer><span>地図上の動画・高速道路の位置は目安です。気象値は選択した地域の推定値です。</span><button id="source">データ提供元・使い方</button></footer>
 <dialog id="modal"><button id="close" aria-label="閉じる">×</button><div id="detail"></div></dialog>
 </body></html>
