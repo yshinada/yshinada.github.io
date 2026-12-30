@@ -18,6 +18,20 @@ const term=(year,month=2)=>Date.UTC(year,month-1,terms[year][month/2-1]);
 const date=t=>new Date(t).toLocaleDateString('ja-JP',{dateStyle:'long',timeZone:'UTC'});
 const types=['戌亥','申酉','午未','辰巳','寅卯','子丑'];
 const names=['いぬ・い','さる・とり','うま・ひつじ','たつ・み','とら・う','ね・うし'];
+const profiles=[
+  ['自分の価値観を大切にする探究派','周りが見過ごす小さな疑問も、納得できるまで掘り下げる人です。じっくり考える時間から、独自のアイデアが生まれます。考えがまとまる前でも、身近な人に話すと新しい視点が見つかりそうです。'],
+  ['人を巻き込み、行動に移すのが得意な人','話し合いが止まったとき、すぐに「まずやってみよう」と動ける人です。相手の得意なことを見つけ、協力を引き出すのも上手。先を急ぎたくなったら、周りの意見を聞く時間をとってみましょう。'],
+  ['物事を最後まで丁寧に仕上げる人','散らばった意見を整理して、みんなが納得できる形にまとめるのが得意です。細かいところまで目が届く分、仕事を抱え込みがち。仕上げを誰かと分担すると、気持ちにも余裕が生まれます。'],
+  ['自由な発想で、新しい方法を試す人','慣れた手順にも「もっと面白い方法はないかな」と工夫を加える人です。変化の多い場面でも、柔軟に動けるのが強み。やり方を変えるときは、その理由を周りに伝えると協力を得やすくなります。'],
+  ['目の前の課題を一つずつ解決する実務派','やることが多いときほど、優先順位をつけて着実に進められる人です。困っている人にすぐ手を差し伸べる頼もしさもあります。忙しいときこそ、自分の予定にも休む時間を入れてみましょう。'],
+  ['自分で道を切り開く開拓者','前例がないことにも、自分で考えて一歩を踏み出せる人です。試行錯誤を重ねながら、自分に合ったやり方を見つけていきます。一人で頑張りすぎる前に、経験者の知恵を借りてみましょう。']
+];
+el('showProfile').onclick=()=>{
+  el('person').prepend(el('profile'));
+  el('person').showModal();
+};
+el('dismiss').onclick=()=>el('person').close();
+el('person').onclose=()=>document.querySelector('.summary').append(el('profile'));
 function read(birth,today){
   // 2000-01-07 was a 甲子 day. Each group of ten days omits two branches.
   const k=Math.floor(mod((birth-Date.UTC(2000,0,7))/DAY,60)/10);
@@ -29,6 +43,8 @@ function read(birth,today){
   const month=k===5?12:10-2*k;
   const my=month===12 && today<term(y)?y-1:y;
   const from=term(my,month),to=month===12?term(my+1):term(my,month+2);
+  el('trait').textContent=profiles[k][0];
+  el('description').textContent=profiles[k][1];
   el('dob').textContent=date(birth)+'生まれ';
   el('type').innerHTML=types[k]+'天中殺<em>（'+names[k]+'）</em>';
   el('status').textContent=pos<2?'現在、年の天中殺'+(pos+1)+'年目です':pos===2?'今年は天中殺明けの年です':'現在、年の天中殺ではありません';

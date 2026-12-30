@@ -2,8 +2,8 @@
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>天中殺占い</title>
-<link rel="stylesheet" href="style.css?v=27">
-<script src="terms.js" defer></script><script src="app.js?v=27" defer></script></head>
+<link rel="stylesheet" href="style.css?v=28">
+<script src="terms.js" defer></script><script src="app.js?v=28" defer></script></head>
 <body>
 <header><a href="./" aria-label="天中殺占い トップ">天中殺占い</a><button id="help"><span>?</span> 天中殺とは</button></header>
 <main>
@@ -18,7 +18,10 @@
 <div role="alert" id="error"></div>
 </form></div>
 <article id="result">
-<div class="summary"><div id="dob"></div><h1 id="type"></h1><h2 id="status"></h2><p id="period"></p><p id="monthly"></p></div>
+<div class="summary"><div><div id="dob"></div><h1 id="type"></h1><h2 id="status"></h2><p id="period"></p><p id="monthly"></p></div>
+<div id="profile"><h2>あなたの性格と強み</h2><h3 id="trait"></h3><p id="description"></p></div>
+<button id="showProfile" aria-haspopup="dialog">性格と強み</button></div>
+<dialog id="person"><button class="primary" id="dismiss">閉じる</button></dialog>
 <div class="layout"><div class="calendar"><h2>25年間の天中殺カレンダー</h2>
 <div id="years"></div><small>年齢はその年の誕生日に迎える満年齢です。各年は立春から始まります（日本時間）。</small>
 </div><button id="openTips">今年のおすすめの過ごし方を見る</button><div id="tips"><h2 id="advice"></h2><div class="columns">

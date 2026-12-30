@@ -106,3 +106,21 @@ small{font-size:10px}#openTips{height:30px}
 #years div{padding:1px 0}
 .age{font-size:11px}
 }
+.summary{display:grid;grid-template-columns:46% 54%;align-items:center;position:relative}
+#profile h2{font-size:14px;color:#5835ad;margin:0 0 5px}
+#trait{font-size:18px;margin-bottom:6px}
+#description{font-size:15px;line-height:1.75;margin:0}
+.summary #profile{border-left:1px solid #cec2ee;padding-left:6%}
+#showProfile{display:none}
+@media(max-width:1100px),(max-height:780px){
+.summary #description{font-size:14px;line-height:1.55}
+.summary #trait{font-size:16px}
+}
+@media(max-width:940px),(max-height:690px){
+.summary{display:block}
+.summary #profile{display:none}
+#showProfile{display:block;position:absolute;right:10px;top:6px;font-size:13px;padding:4px 7px;color:#5638a8;background:#ffffffba;border-radius:7px}
+}
+@media(max-width:360px),(max-height:540px){
+#showProfile{font-size:11px;top:2px;right:4px;padding:2px 6px}
+}
