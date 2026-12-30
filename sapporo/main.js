@@ -63,7 +63,7 @@ weather();setInterval(weather,900000);
 let size=cameras.length,page=0,playing=false,previous=cameras.length,group=cameras,version=0;
 const players=new Map();
 let apiReady=false,returnPlaying=false;
-window.onYouTubeIframeAPIReady=()=>{apiReady=true;document.querySelectorAll('.screen[data-pending]').forEach(mount)};
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;document.querySelectorAll('.screen iframe').forEach(connect)};
 const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';document.head.append(script);
 function controls(){
  $('play').hidden=playing||size===1;
@@ -75,33 +75,36 @@ function failure(box){
  box.innerHTML='<p><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+box.dataset.id+'">YouTubeで確認する</a></p>';
  players.delete(box.dataset.id);
 }
-function mount(box){
- const id=box.dataset.id,run=version;
- if(!apiReady){
-  box.dataset.pending='1';
-  setTimeout(()=>{if(box.isConnected&&box.dataset.pending)failure(box)},15000);
-  return;
- }
- delete box.dataset.pending;
- box.innerHTML='<div></div>';
- new YT.Player(box.firstChild,{videoId:id,width:'100%',height:'100%',playerVars:{playsinline:1,origin:location.origin,rel:0},
- events:{onReady:e=>{
-  if(run!==version||!box.isConnected)return;
-  players.set(id,e.target);
-  e.target.mute();
-  if(playing)e.target.playVideo();
-  else{
-   const observer=new IntersectionObserver(([entry])=>{
-    if(entry.intersectionRatio>0.5){
-     observer.disconnect();
-     if(box.isConnected&&run===version)e.target.playVideo();
-    }
-   },{threshold:0.51});
-   observer.observe(box);
-  }
- },onError:()=>failure(box),onAutoplayBlocked:()=>{if(run===version)$('message').textContent='再生が制限された場合は各映像の再生ボタンを押してください。'}}});
+function connect(frame){
+ const box=frame.parentElement,id=box.dataset.id,run=version;
+ new YT.Player(frame,{events:{
+  onReady:e=>{
+   if(run!==version||!box.isConnected)return;
+   players.set(id,e.target);
+   if(e.target.getPlayerState()===-1){e.target.mute();e.target.playVideo()}
+  },
+  onError:()=>failure(box),
+  onAutoplayBlocked:()=>{if(run===version)$('message').textContent='動画内の再生ボタンを押してください。'}
+ }});
 }
+function mount(box){
+ const frame=document.createElement('iframe');
+ frame.title=box.closest('article').querySelector('.name').textContent;
+ frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+ frame.allowFullscreen=true;
+ frame.src='https://www.youtube.com/embed/'+box.dataset.id+'?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ box.replaceChildren(frame);
+ if(apiReady)connect(frame);
+}
+const firstVisible=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.intersectionRatio>.5&&entry.target.isConnected&&!entry.target.querySelector('iframe')){
+   firstVisible.disconnect();mount(entry.target);break;
+  }
+ }
+},{threshold:.51});
 function render(){
+ firstVisible.disconnect();
  version++;
  for(const player of players.values())player.destroy();
  players.clear();
@@ -125,7 +128,8 @@ function render(){
   }
   card.querySelectorAll('button').forEach(b=>b.onclick=zoom);
   wall.append(card);
-  if(playing||i===0)mount(box);
+  if(playing)mount(box);
+  else if(i===0)firstVisible.observe(box);
   else{
    box.innerHTML='<button class="preview" aria-label="'+name+'を再生"><img alt="'+name+'" src="https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg"></button>';
    const img=box.querySelector('img');
@@ -141,11 +145,12 @@ for(const n of [1,4,9,cameras.length]){
 }
 $('area').onchange=()=>{const area=$('area').selectedIndex;group=cameras.filter(c=>!area||c[3]===area);page=0;size=area?group.length<=4?4:9:cameras.length;render()};
 $('play').onclick=()=>{
+ firstVisible.disconnect();
  playing=true;
  controls();
  $('message').textContent='映像下の名前で拡大・縮小';
  for(const p of players.values()){p.mute();p.playVideo()}
- document.querySelectorAll('.screen .preview').forEach(button=>mount(button.parentElement));
+ document.querySelectorAll('.screen:not(:has(iframe))').forEach(mount);
 };
 function move(d){const n=Math.ceil(group.length/size);page=(page+d+n)%n;render();window.scrollTo(0,0)}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
