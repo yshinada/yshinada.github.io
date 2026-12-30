@@ -17,7 +17,7 @@ input{width:80px;cursor:text}
 button:hover{filter:brightness(.9)}
 #error{color:#a42849;font-size:14px}#error:empty{display:none}
 h1,h2,h3,p,ul{margin:0}
-.summary{padding:clamp(16px,2.6svh,32px) 3%;background:linear-gradient(90deg,#eee6ff 40%,transparent 72%),url(orbit.jpg) right 47%/auto 187% no-repeat,#eee6ff;border-radius:20px}
+.summary{padding:clamp(16px,2.6svh,32px) 3%;background:#eee8ff;border-radius:20px}
 #dob,small,.note{font-size:13px;color:#605b77}
 #type{font-size:clamp(28px,4.5svh,44px)}
 em{font-size:16px;font-style:normal}
@@ -26,7 +26,7 @@ h2{font-size:18px;margin-bottom:12px}
 .layout{display:grid;grid-template-columns:1.25fr 1fr;gap:3%;margin:clamp(14px,2.6svh,30px) 0 12px}
 #years{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #years div{border-radius:10px;background:#efedf8;padding:clamp(4px,calc(3svh - 16px),16px) 0;text-align:center;font-size:13px}
-#years b{display:block;font-size:15px}
+#years b{font-size:14px} .age{margin-left:5px;font-weight:600;font-size:13px}
 #years .active{background:#e4d9ff;color:#5131a6}
 #years .after{background:#d8f3eb;color:#186151}
 #years .now{box-shadow:inset 0 0 0 2px #805ae7}
@@ -49,18 +49,18 @@ main,header{max-width:740px}
 form{gap:8px}fieldset{gap:8px}
 }
 @media(max-width:760px){
-header{height:54px}header a{font-size:17px}svg{width:34px}
+header{height:54px}header a{font-size:17px}
 form{padding:0 0 12px;align-items:end}
 fieldset{display:block;flex:1}legend{float:none;font-size:12px;margin-bottom:4px}
 .fields{gap:5px}label{padding:0 4px;flex:1;min-width:0;gap:0;font-size:12px}
 label:first-child{flex:1.25}
 input,select{width:100%;min-width:0;font-size:16px;height:40px}
 form .primary{padding:0 12px;height:42px;font-size:15px}form span{display:none}
-.summary{padding:14px;background-size:auto,auto 110%;background-position:center,right -56px top;background-image:linear-gradient(90deg,#eee6ff 35%,#eee6ff55 100%),url(orbit.jpg);font-size:13px}
+.summary{padding:14px;font-size:13px}
 #type{font-size:24px}em,#dob{font-size:12px}h2{font-size:16px;margin-bottom:8px}#status{font-size:15px}
-#years{gap:4px}#years div{font-size:clamp(10px,2.75vw,13px);padding:clamp(5px,calc(6svh - 37px),17px) 0}
+#years{gap:4px}#years div{font-size:clamp(10px,2.75vw,13px);padding:clamp(2px,calc(6svh - 44px),17px) 0}
 #years b{font-size:clamp(12px,3.4vw,15px)}
-#years .now span{display:none}#years .now b{color:#603ec4}
+#years .now b{color:#603ec4}
 small,.note{font-size:11px}.layout{margin:14px 0 8px}
 }
 @media(max-height:700px){
@@ -90,5 +90,19 @@ article:not([hidden]){display:grid;grid-template-columns:40% 58%;gap:2%}
 .summary{background:#eee6ff;padding:10px;font-size:12px}
 #type{font-size:20px}#status{font-size:14px}
 .layout{margin:0}.layout h2{font-size:14px}#years div{font-size:10px;padding:2px 0;line-height:1.2}#years b{font-size:12px}
-small{font-size:10px}#openTips{height:30px}#years .now span{display:none}
+small{font-size:10px}#openTips{height:30px}
+}
+
+@media(max-width:760px){
+#years div{line-height:1.25}
+#years b{display:block}
+.age{margin:0;font-size:12px}
+}
+@media(max-height:700px) and (max-width:760px){
+#years div{padding:2px 0;line-height:1.16}
+.layout{margin:5px 0}
+}
+@media(max-height:610px) and (max-width:620px){
+#years div{padding:1px 0}
+.age{font-size:11px}
 }

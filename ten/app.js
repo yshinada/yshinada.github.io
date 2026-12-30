@@ -35,9 +35,10 @@ function read(birth,today){
   el('period').textContent=(pos<2?'期間　':'次回　')+date(term(first))+' 〜 '+date(term(first+2)-DAY);
   el('monthly').textContent='月の天中殺　'+date(from)+' 〜 '+date(to-DAY)+(today>=from&&today<to?'（期間中）':'');
   const start=current-12;
+  const birthYear=new Date(birth).getUTCFullYear();
   el('years').innerHTML=Array.from({length:25},(_,i)=>{
     const year=start+i,p=phase(year);
-    return '<div class="'+(p<2?'active':p===2?'after':'')+(year===current?' now':'')+'"><b>'+year+'年'+(year===current?'<span>・今年</span>':'')+'</b>'+(['天中殺1年目','天中殺2年目','天中殺明け'][p]||'通常期')+'</div>';
+    return '<div class="'+(p<2?'active':p===2?'after':'')+(year===current?' now':'')+'"><b>'+year+'年'+'</b><span class="age">'+(year<birthYear?'出生前':(year-birthYear)+'歳')+'</span><br>'+(['天中殺1年目','天中殺2年目','天中殺明け'][p]||'通常期')+'</div>';
   }).join('');
   const advice=[
     [['気になる資格の勉強を始める','睡眠や食事のリズムを整える','使っていない物や予定を整理する','将来やりたいことを書き出す','身近な人に感謝を伝える'],['勢いだけで退職を決める','準備が整う前に独立する','予算を超える買い物をする','一人で大きな決断を抱え込む']],
