@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const places={札幌:[43.062,141.354],小樽:[43.19,140.99],千歳:[42.82,141.65],岩見沢:[43.2,141.77],苫小牧:[42.63,141.61],函館:[41.77,140.73],北斗:[41.82,140.65],七飯:[41.89,140.69],江差:[41.87,140.13],長万部:[42.51,140.38],旭川:[43.77,142.36],稚内:[45.42,141.67],名寄:[44.36,142.46],富良野:[43.34,142.38],留萌:[43.94,141.64],帯広:[42.92,143.2],釧路:[42.98,144.38],北見:[43.8,143.9],網走:[44.02,144.27],根室:[43.33,145.58]};
 const city=$('city'),wall=$('wall'),dialog=$('modal');
-let favorites=new Set(JSON.parse(localStorage.roadFav||'[]')),area='全道',type='すべて',size=9,page=0,onlySaved=false,results=[],visible=[],playing=false;
+let favorites=new Set(JSON.parse(localStorage.roadFav||'[]')),area='全道',type='すべて',size=9,page=0,onlySaved=false,results=[],visible=[],playing=true;
 const camera=id=>cameras.find(c=>c.id===id);
 const video=c=>c.kind==='動画';
 const saved=c=>favorites.has(c.id);
@@ -68,7 +68,7 @@ function show(html,wide=false){
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
-dialog.onclose=()=>{$('detail').replaceChildren();if(!playing)observeFirst()};
+dialog.onclose=()=>{$('detail').replaceChildren();if(showingDetails){showingDetails=false;if(playing)cards()}};
 $('close').onclick=()=>dialog.close();
 dialog.onclick=e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()};
 function frame(c){
@@ -76,28 +76,10 @@ function frame(c){
  f.src='https://www.youtube.com/embed/'+c.id+'?playsinline=1&autoplay=1&mute=1&rel=0';
  f.title=c.name;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;return f;
 }
-// Only one visible preview starts automatically. Other streams need a user action.
-const autoObserver=new IntersectionObserver(entries=>{
- for(const entry of entries){
-  const tile=entry.target;
-  if(!tile.isConnected||playing||dialog.open||entry.intersectionRatio<=.5)continue;
-  const preview=tile.querySelector('.thumb');
-  if(!preview)continue;
-  autoObserver.disconnect();
-  preview.replaceWith(frame(camera(tile.dataset.camera)));
-  break;
- }
-},{threshold:.51});
-function observeFirst(){
- autoObserver.disconnect();
- const tile=wall.querySelector('.firstVideo');
- if(tile&&!dialog.open&&!playing)autoObserver.observe(tile);
-}
+let showingDetails=false;
 function details(c){
- autoObserver.disconnect();
- const running=wall.querySelector('.firstVideo iframe');
- if(running&&!playing)running.replaceWith(firstPreview);
- if(playing){playing=false;cards()}
+ showingDetails=true;
+ if(playing)cards();
  show('<h2>'+c.name+'</h2><p>'+c.area+'　'+c.route+'　'+c.sub+'</p><div id="viewer"></div><div class="meta"><strong id="weatherHere"></strong><button id="fav"></button></div>'+ext(c.url,video(c)?'YouTubeで開く':c.kind==='高速'?'ドラぷらで「'+c.name+'」の道路画像を見る':'国土交通省で道路画像を見る')+(c.kind==='画像'?ext(officialMap(c),'画像が出ない場合は国交省の地図で中央のカメラを選択'):'')+'<p>位置は'+(c.kind==='画像'?'国土交通省の公開座標':'撮影エリアの目安')+'です。降雪は直近15分間の推定値です。</p>',video(c));
  if(video(c))$('viewer').append(frame(c));
  weather([c.lat,c.lon],$('weatherHere'));
@@ -105,7 +87,7 @@ function details(c){
  update();$('fav').onclick=()=>{toggle(c);update()};
 }
 $('traffic').onclick=()=>show('<h2>通行止め・道路規制</h2><p>出発前に道路管理者の最新情報をご確認ください。</p>'+ext(mlit+'content.php?mode=sp&lang=jp&area=00&page=10&table=0&zoom=9&ido=43.3&keido=142.8','国道・道道の通行規制（国土交通省）')+ext('https://www.drivetraffic.jp/','高速道路の交通情報（ドラとら）')+ext('https://www.jartic.or.jp/','日本道路交通情報センター')+ext('https://northern-road.ceri.go.jp/navi/touge/index_touge.htm','北の道ナビ・峠情報')+ext('https://www.roadconcierges.jp/','知床横断道路・開通情報'));
-$('source').onclick=()=>show('<h2>使い方とデータ提供元</h2><p>地図の数字は周辺の件数です。数字を押して拡大し、地点を選ぶと詳細が開きます。赤は動画、白は国道、黄は高速道路です。☆でこのブラウザに保存できます。</p><p>動画はYouTubeの配信です。一括再生は表示中の動画だけをミュートで再生します。公式の定期更新画像は各提供元で確認してください。撮影時刻と現地の状況は異なる場合があります。</p><p>気温・風速と直近15分間の降雪量はOpen-Meteoの推定値です。上部は選択した市町、詳細は選択地点の周辺を示します。</p>'+ext(dataSource,'国土交通省 道路情報提供システム（地点・座標を加工）')+ext(drive,'NEXCO東日本 ドラぷら')+ext('https://maps.gsi.go.jp/development/ichiran.html','国土地理院 地理院タイル（淡色地図）')+ext('https://open-meteo.com/','Weather data by Open-Meteo')+ext('https://leafletjs.com/','Leaflet'));
+$('source').onclick=()=>show('<h2>使い方とデータ提供元</h2><p>地図の数字は周辺の件数です。数字を押して拡大し、地点を選ぶと詳細が開きます。赤は動画、白は国道、黄は高速道路です。☆でこのブラウザに保存できます。</p><p>動画はYouTubeの配信です。表示中の動画はミュートで自動再生します。「一覧に戻る」で停止し、「一括再生」で再開できます。公式の定期更新画像は各提供元で確認してください。撮影時刻と現地の状況は異なる場合があります。</p><p>気温・風速と直近15分間の降雪量はOpen-Meteoの推定値です。上部は選択した市町、詳細は選択地点の周辺を示します。</p>'+ext(dataSource,'国土交通省 道路情報提供システム（地点・座標を加工）')+ext(drive,'NEXCO東日本 ドラぷら')+ext('https://maps.gsi.go.jp/development/ichiran.html','国土地理院 地理院タイル（淡色地図）')+ext('https://open-meteo.com/','Weather data by Open-Meteo')+ext('https://leafletjs.com/','Leaflet'));
 function toggle(c){
  saved(c)?favorites.delete(c.id):favorites.add(c.id);
  localStorage.roadFav=JSON.stringify([...favorites]);
@@ -127,10 +109,8 @@ function bookmarks(){
  $('saved').textContent='☆ お気に入り '+list.childElementCount;
  $('saved').setAttribute('aria-pressed',onlySaved);
 }
-let firstPreview;
 function cards(){
- autoObserver.disconnect();
- firstPreview=null;
+ const autoplay=playing&&!showingDetails;
  const pages=Math.max(1,Math.ceil(results.length/size));
  page=Math.min(page,pages-1);
  visible=results.slice(page*size,(page+1)*size);
@@ -142,7 +122,7 @@ function cards(){
  if(!visible.length)wall.innerHTML='<p class="empty">'+(onlySaved&&!favorites.size?'☆ でカメラをお気に入りに追加してください。':'条件に合うカメラがありません。検索条件を変更してください。')+'</p>';
  for(const c of visible){
   const item=document.createElement('article');item.className='card';
-  if(video(c)&&playing)item.append(frame(c));
+  if(video(c)&&autoplay)item.append(frame(c));
   else{
    const button=document.createElement('button');button.className=video(c)?'thumb':'still';
    button.setAttribute('aria-label',c.name+'の詳細');
@@ -150,10 +130,6 @@ function cards(){
     button.innerHTML='<img alt="" src="https://i.ytimg.com/vi/'+c.id+'/hqdefault_live.jpg"><span class="tag">● LIVE</span>';
     const img=button.firstChild;img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+c.id+'/hqdefault.jpg'};
    }else button.innerHTML='<em>'+c.area+'　'+c.route+'</em><b>'+c.name+'</b><span>'+c.sub+'</span>';
-   if(video(c)){
-    item.dataset.camera=c.id;
-    if(!firstPreview){firstPreview=button;item.classList.add('firstVideo')}
-   }
    button.onclick=()=>details(c);item.append(button);
   }
   const cap=document.createElement('div');cap.className='caption';
@@ -163,11 +139,9 @@ function cards(){
   }else cap.innerHTML='<a class="title" href="'+c.url+'" target="_blank" rel="noopener">'+(c.kind==='高速'?'ドラぷら':'国交省')+'で画像を見る ↗</a>';
   const b=document.createElement('button');b.className='star';star(b,c);cap.append(b);item.append(cap);wall.append(item);
  }
- observeFirst();
 }
 function filter(reset=true){
  if(reset)page=0;
- playing=false;
  const route=$('route').value,q=$('query').value.normalize('NFKC').trim().toLowerCase();
  results=cameras.filter(c=>(!onlySaved||saved(c))&&(area==='全道'||c.area===area)&&(!route||c.route.split('・').includes(route))&&
  (type==='すべて'||(type==='動画'&&video(c))||(type==='定期更新画像'&&!video(c))||(type==='峠'&&isPass(c))||(type==='高速道路'&&c.kind==='高速')||(type==='道道'&&c.route.includes('道道')))&&
@@ -193,12 +167,5 @@ $('route').onchange=()=>filter();$('query').oninput=()=>filter();
 $('saved').onclick=()=>{onlySaved=!onlySaved;filter()};
 $('clear').onclick=()=>{onlySaved=false;area='全道';type='すべて';$('route').value=$('query').value='';filter()};
 $('prev').onclick=()=>{page--;cards()};$('next').onclick=()=>{page++;cards()};
-$('start').onclick=()=>{
- if(playing){playing=false;cards();return}
- autoObserver.disconnect();
- playing=true;
- wall.classList.add('playing');
- wall.querySelectorAll('.thumb').forEach(button=>button.replaceWith(frame(camera(button.parentElement.dataset.camera))));
- $('start').textContent='一覧に戻る';
-};
+$('start').onclick=()=>{playing=!playing;cards()};
 filter();
