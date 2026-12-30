@@ -78,3 +78,7 @@ el('birth').onsubmit=e=>{
   window.scrollTo(0,0);
 };
 el('birth').requestSubmit();
+
+for(const button of document.querySelectorAll('.guides button')){
+  button.onclick=()=>el(button.getAttribute('aria-controls')).showModal();
+}

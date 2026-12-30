@@ -2,8 +2,8 @@
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>天中殺占い</title>
-<link rel="stylesheet" href="style.css?v=29">
-<script src="terms.js" defer></script><script src="app.js?v=29" defer></script></head>
+<link rel="stylesheet" href="style.css?v=30">
+<script src="terms.js" defer></script><script src="app.js?v=30" defer></script></head>
 <body>
 <header><a href="./" aria-label="天中殺占い トップ">天中殺占い</a><button id="help"><span>?</span> 天中殺とは</button></header>
 <main>
@@ -28,7 +28,34 @@
 <section><h3>1年目<span></span></h3><p>まずは暮らしのペースを整える時期です。予定を見直し、負担の大きいことを一つ減らして、休む時間を確保しましょう。</p></section>
 <section><h3>2年目<span></span></h3><p>これまでの経験を振り返り、次に向けて準備する時期です。続けたいことを絞り、必要な知識を学んだり、経験者に話を聞いたりしましょう。</p></section>
 <section><h3>天中殺明け<span></span></h3><p>準備してきたことを少しずつ実行に移す時期です。まず一つ試し、手応えを確かめながら活動の幅を広げていきましょう。</p></section></div>
-</div></div><p class="note">占いは日々の過ごし方を考えるヒントです。大切な決断では、ご自身の事情や専門家の助言を優先してください。</p>
+<div class="guides">
+<button aria-haspopup="dialog" aria-controls="avoid">天中殺に避けたいこと</button>
+<button aria-haspopup="dialog" aria-controls="recommend">天中殺におすすめのこと</button>
+</div></div></div>
+<dialog id="avoid" class="guide" aria-labelledby="avoidTitle">
+<h2 id="avoidTitle">天中殺に避けたいこと</h2>
+<p>算命学では、天中殺は大きな決断を急がず、準備や見直しに時間をかける時期とされます。</p>
+<ul>
+<li><b>恋愛・結婚</b>　相手の気持ちを確かめず、勢いで入籍や別れを決める。</li>
+<li><b>仕事・独立</b>　一時の不満で退職したり、資金や計画が整う前に起業したりする。</li>
+<li><b>住まい</b>　暮らしや費用を十分に検討せず、引っ越しや住宅購入を決める。</li>
+<li><b>お金・契約</b>　返済に無理のある借り入れや、内容を理解しないままの投資・契約をする。</li>
+<li><b>人間関係</b>　感情が高ぶったまま相手を責めたり、関係を断ったりする。</li>
+</ul>
+<p>転勤などで必要な引っ越しや、治療や安全のための行動を先延ばしにする必要はありません。</p>
+<form method="dialog"><button class="primary">閉じる</button></form></dialog>
+<dialog id="recommend" class="guide" aria-labelledby="recommendTitle">
+<h2 id="recommendTitle">天中殺におすすめのこと</h2>
+<p>日々の暮らしを整えながら、天中殺明けにやってみたいことの準備を始めましょう。</p>
+<ul>
+<li><b>学ぶ</b>　気になる分野の本を読んだり、資格の勉強を始めたりする。</li>
+<li><b>休む</b>　睡眠時間を確保し、予定を入れない日をつくる。</li>
+<li><b>整理する</b>　身の回りの物や固定費を見直し、不要なものを減らす。</li>
+<li><b>人を支える</b>　家族や友人に感謝を伝えたり、地域の活動に参加したりする。</li>
+<li><b>続ける</b>　これまでの仕事や習慣を振り返り、うまくいった工夫を続ける。</li>
+<li><b>準備する</b>　実現したいことを書き出し、必要な時間や費用を調べる。</li>
+</ul>
+<form method="dialog"><button class="primary">閉じる</button></form></dialog>
 <dialog id="more"><button id="done" class="primary">閉じる</button></dialog>
 </article></main>
 <dialog id="info"><h2>天中殺とは</h2><p>算命学では、12年のうち2年間、毎年のうち約2か月間を「天中殺」と呼び、暮らしや目標を見直す時期と考えます。</p><p>生まれた日の干支から6つのタイプを判定します。日付の境目は午前0時、年の始まりは立春、月の始まりは節入りの日としています。</p><p>入力した生年月日は保存・送信されません。</p><button class="primary" id="close">閉じる</button></dialog>

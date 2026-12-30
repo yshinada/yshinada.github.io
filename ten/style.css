@@ -18,7 +18,7 @@ button:hover{filter:brightness(.9)}
 #error{color:#a42849;font-size:14px}#error:empty{display:none}
 h1,h2,h3,p,ul{margin:0}
 .summary{padding:clamp(16px,2.6svh,32px) 3%;background:#eee8ff;border-radius:20px}
-#dob,small,.note{font-size:13px;color:#605b77}
+#dob,small{font-size:13px;color:#605b77}
 #type{font-size:clamp(28px,4.5svh,44px)}
 em{font-size:16px;font-style:normal}
 h2{font-size:18px;margin-bottom:12px}
@@ -62,7 +62,7 @@ form .primary{padding:0 12px;height:42px;font-size:15px}form span{display:none}
 #years{gap:4px}#years div{font-size:clamp(10px,2.75vw,13px);padding:clamp(2px,calc(6svh - 44px),17px) 0}
 #years b{font-size:clamp(12px,3.4vw,15px)}
 #years .now b{color:#603ec4}
-small,.note{font-size:11px}.layout{margin:14px 0 8px}
+small{font-size:11px}.layout{margin:14px 0 8px}
 }
 @media(max-height:700px){
 header{height:42px}.summary{padding-block:8px}.layout{margin:8px 0}#openTips{height:36px;margin-top:6px}small{margin-top:4px}
@@ -75,9 +75,7 @@ header{height:42px}.summary{padding-block:8px}.layout{margin:8px 0}#openTips{hei
 form{padding-bottom:6px}
 small{letter-spacing:-.04em}
 }
-@media(max-height:610px){
-.note{display:none}
-}
+
 @media(min-width:761px) and (max-height:690px){
 .summary{font-size:14px}#type{font-size:23px}#years div{padding:2px 0}
 }
@@ -124,4 +122,19 @@ small{font-size:10px}#openTips{height:30px}
 }
 @media(max-width:360px),(max-height:540px){
 #showProfile{font-size:11px;top:2px;right:4px;padding:2px 6px}
+}
+
+.guides{display:flex;gap:8px;margin-top:10px}
+.guides button{flex:1;margin:0;padding:9px 2px;border-radius:10px;border:1px solid #c7b9ed;color:#55379e;background:white;font-size:14px;font-weight:600}
+.guides button:hover{background:#f1edff}
+.guide ul{padding-left:1.2em}
+.guide li{margin:10px 0}
+.guide b,.guide li::marker{color:#5835ad}
+.guide form{padding:0}
+@media(max-width:480px){.guides{flex-direction:column}.guides button{padding:12px 0}}
+@media(min-width:941px) and (max-height:810px){
+.columns{gap:6px}
+section{padding:6px 12px}
+.guides{margin-top:6px}
+.guides button{padding:7px 0}
 }
