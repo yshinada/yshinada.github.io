@@ -11,7 +11,7 @@ el('openTips').onclick=()=>{
   el('more').showModal();
 };
 el('done').onclick=()=>el('more').close();
-el('more').onclose=()=>document.querySelector('.layout').append(el('tips'));
+el('more').onclose=()=>document.querySelector('.contact').before(el('tips'));
 const DAY=86400000;
 const mod=(a,b)=>(a%b+b)%b;
 const term=(year,month=2)=>Date.UTC(year,month-1,terms[year][month/2-1]);
