@@ -15,16 +15,48 @@ section{padding:12px 14px 14px;overflow-x:auto}
 .rain:before{content:"";display:inline-block;width:7px;height:9px;background:#57a5ef;clip-path:path("M3.5 0 Q-3.5 9 3.5 9 Q10.5 9 3.5 0");margin-right:3px}
 header a{color:#00786d;font-size:14px;font-weight:600;text-underline-offset:4px}
 header a:hover{color:#004d46}
-#board{display:flex;align-items:center;gap:16px;margin-bottom:12px;padding:10px 18px}
-#board a{background:#00786d;color:white;border-radius:8px;font-weight:600;text-decoration:none;padding:8px 16px}
-#board a:hover{background:#005c54}
+#board{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:8px 16px;min-height:112px}
+#board h3{color:#00786d;margin-bottom:5px}
+#board iframe{border:0;flex:1;height:180px;min-width:0}
+#boardAuth a{color:#00786d;font-weight:600}
+#boardAuth button{font-size:13px;margin-left:12px}
 </style>
 <main>
 <header><svg width="51" height="34" viewBox="0 0 52 34"><path d="M2 29L18 12L25 19L36 5L50 29" stroke="#00a69b" fill="none" stroke-width="4" stroke-linejoin="round"/></svg><h1>連絡帳</h1><a href="https://yshinada.github.io/sapporo/" target="_blank" rel="noopener">札幌・新千歳空港ライブカメラ ↗</a><div class="push" id="days"></div><time></time></header>
 <section id="board" aria-label="掲示板">
-<h3>掲示板</h3><small>メンバー限定　登録したGoogleアカウントでログインしてください。</small>
-<a class="push" href="https://script.google.com/macros/s/AKfycbyEhM2HIRIH5EamtEZSrkRTeoOxI443I9z_JZ2abVaY-ElZlZAuB4fbqS82gIS3CL1K4A/exec" target="_blank" rel="noopener noreferrer">掲示板を開く ↗</a>
+<div><h3>掲示板</h3><small>メンバー限定</small></div>
+<div id="boardAuth"><small id="boardState">掲示板を読み込んでいます…</small>
+<div hidden id="signIn"><a href="https://script.google.com/macros/s/AKfycbyEhM2HIRIH5EamtEZSrkRTeoOxI443I9z_JZ2abVaY-ElZlZAuB4fbqS82gIS3CL1K4A/exec" target="_blank" rel="noopener noreferrer">Googleで認証 ↗</a><button id="retryBoard">認証後に再読込</button></div></div>
+<iframe title="共有掲示板" id="boardFrame" hidden></iframe>
 </section>
+<script>
+(()=>{
+ const frame=document.getElementById('boardFrame'),auth=document.getElementById('boardAuth'),sign=document.getElementById('signIn'),info=document.getElementById('boardState')
+ let timer
+ window.addEventListener('message',event=>{
+  if(event.data!=='home-board-ready'||!event.source||!/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/.test(event.origin))return
+  let source=event.source
+  while(source&&source!==frame.contentWindow&&source!==window&&source.parent!==source)source=source.parent
+  if(source!==frame.contentWindow)return
+  clearTimeout(timer)
+  auth.hidden=true
+  frame.hidden=false
+  event.source.postMessage('home-board-show',event.origin)
+ })
+ function load(){
+  clearTimeout(timer)
+  sign.hidden=true
+  info.textContent='掲示板を読み込んでいます…'
+  timer=setTimeout(()=>{
+   info.textContent='表示されない場合は、登録したGoogleアカウントで認証してください。'
+   sign.hidden=false
+  },5500)
+  frame.src=sign.querySelector('a').href
+ }
+ document.getElementById('retryBoard').onclick=load
+ load()
+})()
+</script>
 <section><div class="forecast">
 <div class="flex"><h3>今日の天気</h3><small>3時間ごと</small></div>
 <div class="flex"><h3>2週間天気予報</h3><small class="push">山の手周辺　·　降水確率（%）</small><small id="stamp"></small><button id="update">↻ 更新</button></div>
