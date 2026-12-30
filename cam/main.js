@@ -60,16 +60,14 @@ async function weather(){
  }catch{$('weather').textContent='天気取得不可'}
 }
 weather();setInterval(weather,900000);
-let size=cameras.length,page=0,muted=true,playing=false,previous=cameras.length,group=cameras,version=0;
+let size=cameras.length,page=0,playing=false,previous=cameras.length,group=cameras,version=0;
 const players=new Map();
 let apiReady=false,returnPlaying=false;
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;document.querySelectorAll('.screen[data-pending]').forEach(mount)};
 const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';document.head.append(script);
 function controls(){
- $('play').innerHTML=icon(playing?'stop':'play')+(playing?'一括停止':size===1?'再生':'一括再生');
- $('mute').innerHTML=icon(muted?'mute':'sound')+(muted?'ミュート中':'一括ミュート');
- $('mute').setAttribute('aria-pressed',String(muted));
- $('mute').title=muted?'全カメラの音声をオン':'全カメラをミュート';
+ $('play').hidden=playing||size===1;
+ $('play').innerHTML=icon('play')+'一括再生';
  $('wall').classList.toggle('playing',playing);
 }
 function failure(box){
@@ -90,8 +88,17 @@ function mount(box){
  events:{onReady:e=>{
   if(run!==version||!box.isConnected)return;
   players.set(id,e.target);
-  if(muted)e.target.mute();else e.target.unMute();
-  e.target.playVideo();
+  e.target.mute();
+  if(playing)e.target.playVideo();
+  else{
+   const observer=new IntersectionObserver(([entry])=>{
+    if(entry.intersectionRatio>0.5){
+     observer.disconnect();
+     if(box.isConnected&&run===version)e.target.playVideo();
+    }
+   },{threshold:0.51});
+   observer.observe(box);
+  }
  },onError:()=>failure(box),onAutoplayBlocked:()=>{if(run===version)$('message').textContent='再生が制限された場合は各映像の再生ボタンを押してください。'}}});
 }
 function render(){
@@ -118,7 +125,7 @@ function render(){
   }
   card.querySelectorAll('button').forEach(b=>b.onclick=zoom);
   wall.append(card);
-  if(playing)mount(box);
+  if(playing||i===0)mount(box);
   else{
    box.innerHTML='<button class="preview" aria-label="'+name+'を再生"><img alt="'+name+'" src="https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg"></button>';
    const img=box.querySelector('img');
@@ -133,8 +140,13 @@ for(const n of [1,4,9,cameras.length]){
  $('modes').append(b);
 }
 $('area').onchange=()=>{const area=$('area').selectedIndex;group=cameras.filter(c=>!area||c[3]===area);page=0;size=area?group.length<=4?4:9:cameras.length;render()};
-$('play').onclick=()=>{playing=!playing;render()};
-$('mute').onclick=()=>{muted=!muted;for(const p of players.values())muted?p.mute():p.unMute();controls()};
+$('play').onclick=()=>{
+ playing=true;
+ controls();
+ $('message').textContent='映像下の名前で拡大・縮小';
+ for(const p of players.values()){p.mute();p.playVideo()}
+ document.querySelectorAll('.screen .preview').forEach(button=>mount(button.parentElement));
+};
 function move(d){const n=Math.ceil(group.length/size);page=(page+d+n)%n;render();window.scrollTo(0,0)}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 document.onkeydown=e=>{if(e.key==='Escape'&&size===1)document.querySelector('.zoom').click()};

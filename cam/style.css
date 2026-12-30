@@ -98,3 +98,6 @@ main.playing[data-size="13"]+footer{min-height:32px}
 @media(min-width:851px) and (max-width:1049px){
 nav{gap:6px}nav button{padding:0 6px}
 }
+
+#play[hidden]{display:none}
+@media(max-width:540px){main:not(.playing) article:first-child:has(iframe){grid-column:span 12}}
