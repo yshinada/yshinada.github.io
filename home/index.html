@@ -20,6 +20,12 @@ header a:hover{color:#004d46}
 #board iframe{border:0;flex:1;height:132px;min-width:0}
 #boardAuth a{color:#00786d;font-weight:600}
 #boardAuth button{font-size:13px;margin-left:12px}
+#schedule{margin-bottom:8px;padding:9px 16px 5px}
+#schedule h3{color:#00786d;font-size:15px}
+#schedule iframe{width:100%;border:0;height:180px;vertical-align:top}
+#scheduleLogin{padding:8px 0}
+#scheduleLogin a{color:#00786d;font-weight:600;margin-right:12px}
+#scheduleLogin button{font-size:13px;padding:5px 9px}
 </style>
 <main>
 <header><svg width="51" height="34" viewBox="0 0 52 34"><path d="M2 29L18 12L25 19L36 5L50 29" stroke="#00a69b" fill="none" stroke-width="4" stroke-linejoin="round"/></svg><h1>連絡帳</h1><a href="https://yshinada.github.io/sapporo/" target="_blank" rel="noopener">札幌・新千歳空港ライブカメラ ↗</a><div class="push" id="days"></div><time></time></header>
@@ -54,6 +60,47 @@ header a:hover{color:#004d46}
   frame.src=sign.querySelector('a').href
  }
  document.getElementById('retryBoard').onclick=load
+ load()
+})()
+</script>
+<section id="schedule" aria-label="週間予定表">
+<div class="flex"><h3>週間予定表</h3><small>今日から7日間</small><small class="push">メンバー限定</small></div>
+<div id="scheduleLogin"><small>予定表を読み込んでいます…</small>
+<div hidden><a href="https://script.google.com/macros/s/AKfycbw9plJaFouJ61BBTfMRCct2ITsPVvxZ9y-7ZURxPDsXGhFmzOo24qBhgdXj-EBSriN2jg/exec" target="_blank" rel="noopener noreferrer">Google カレンダーを認証 ↗</a><button>認証後に再読込</button></div></div>
+<iframe id="scheduleFrame" title="3人の週間予定表" hidden></iframe>
+</section>
+<script>
+(()=>{
+ const frame=document.getElementById('scheduleFrame'),login=document.getElementById('scheduleLogin')
+ const prompt=login.querySelector('div'),info=login.querySelector('small')
+ let timer,client
+ window.addEventListener('message',e=>{
+  if(!e.source||!/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/.test(e.origin))return
+  if(e.source===client&&Number.isFinite(e.data?.scheduleHeight)){
+   frame.style.height=Math.max(68,Math.min(650,e.data.scheduleHeight+10))+'px'
+   return
+  }
+  if(e.data!=='schedule-ready')return
+  let source=e.source
+  while(source&&source!==frame.contentWindow&&source!==window&&source.parent!==source)source=source.parent
+  if(source!==frame.contentWindow)return
+  client=e.source
+  clearTimeout(timer)
+  login.hidden=true
+  frame.hidden=false
+  client.postMessage('schedule-show',e.origin)
+ })
+ function load(){
+  clearTimeout(timer)
+  prompt.hidden=true
+  info.textContent='予定表を読み込んでいます…'
+  timer=setTimeout(()=>{
+   info.textContent='初回は登録したGoogleアカウントでカレンダーの読み取りを許可してください。'
+   prompt.hidden=false
+  },5500)
+  frame.src=login.querySelector('a').href
+ }
+ login.querySelector('button').onclick=load
  load()
 })()
 </script>
