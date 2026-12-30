@@ -60,15 +60,15 @@ async function weather(){
  }catch{$('weather').textContent='天気取得不可'}
 }
 weather();setInterval(weather,900000);
-let size=cameras.length,page=0,playing=false,previous=cameras.length,group=cameras,version=0;
+let size=cameras.length,page=0,previous=cameras.length,group=cameras,version=0;
 const players=new Map();
-let apiReady=false,returnPlaying=false;
+let apiReady=false;
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;document.querySelectorAll('.screen iframe').forEach(connect)};
 const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';document.head.append(script);
 function controls(){
- $('play').hidden=playing||size===1;
+ $('play').hidden=size===1;
  $('play').innerHTML=icon('play')+'一括再生';
- $('wall').classList.toggle('playing',playing);
+ $('wall').classList.add('playing');
 }
 function failure(box){
  if(!box.isConnected)return;
@@ -81,7 +81,8 @@ function connect(frame){
   onReady:e=>{
    if(run!==version||!box.isConnected)return;
    players.set(id,e.target);
-   if(e.target.getPlayerState()===-1){e.target.mute();e.target.playVideo()}
+   e.target.mute();
+   e.target.playVideo();
   },
   onError:()=>failure(box),
   onAutoplayBlocked:()=>{if(run===version)$('message').textContent='動画内の再生ボタンを押してください。'}
@@ -96,22 +97,14 @@ function mount(box){
  box.replaceChildren(frame);
  if(apiReady)connect(frame);
 }
-const firstVisible=new IntersectionObserver(entries=>{
- for(const entry of entries){
-  if(entry.intersectionRatio>.5&&entry.target.isConnected&&!entry.target.querySelector('iframe')){
-   firstVisible.disconnect();mount(entry.target);break;
-  }
- }
-},{threshold:.51});
 function render(){
- firstVisible.disconnect();
  version++;
  for(const player of players.values())player.destroy();
  players.clear();
  const wall=$('wall'),start=page*size,visible=group.slice(start,start+size);
  wall.replaceChildren();wall.dataset.size=size;
  wall.style.setProperty('--rows',Math.ceil(visible.length/Math.ceil(Math.sqrt(size))));
- $('message').textContent=playing?'映像下の名前で拡大・縮小':'画像をクリックして拡大再生';
+ $('message').textContent='映像下の名前で拡大・縮小';
  $('count').textContent=(start+1)+(visible.length>1?'–'+(start+visible.length):'')+' / '+group.length;
  $('prev').disabled=$('next').disabled=group.length<=size;
  for(const b of $('modes').children)b.setAttribute('aria-pressed',String(+b.value===size));
@@ -122,32 +115,22 @@ function render(){
   card.innerHTML='<div class="screen" data-id="'+id+'"></div><div class="caption"><button class="name" title="'+label+'"><span>'+name+'</span><small>'+source+'</small></button><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+id+'" aria-label="'+name+'をYouTubeで開く">'+icon('link')+'</a><button class="zoom" aria-label="'+label+'">'+icon(size===1?'back':'expand')+'</button></div>';
   const box=card.firstChild;
   function zoom(){
-   if(size===1){size=previous;page=Math.floor(start/size);playing=returnPlaying}
-   else{returnPlaying=playing;previous=size;size=1;page=start+i;playing=true}
+   if(size===1){size=previous;page=Math.floor(start/size)}
+   else{previous=size;size=1;page=start+i}
    render();window.scrollTo(0,0);
   }
   card.querySelectorAll('button').forEach(b=>b.onclick=zoom);
   wall.append(card);
-  if(playing)mount(box);
-  else if(i===0)firstVisible.observe(box);
-  else{
-   box.innerHTML='<button class="preview" aria-label="'+name+'を再生"><img alt="'+name+'" src="https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg"></button>';
-   const img=box.querySelector('img');
-   img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'};
-   box.firstChild.onclick=()=>{if(size===1){playing=true;render()}else zoom()};
-  }
+  mount(box);
  });
 }
 for(const n of [1,4,9,cameras.length]){
  const b=document.createElement('button');b.value=n;b.innerHTML=icon(n)+n+'画面';
- b.onclick=()=>{if(n===size)return;if(n===1){previous=size;returnPlaying=playing;}page=Math.floor(page*size/n);size=n;render()};
+ b.onclick=()=>{if(n===size)return;if(n===1)previous=size;page=Math.floor(page*size/n);size=n;render()};
  $('modes').append(b);
 }
 $('area').onchange=()=>{const area=$('area').selectedIndex;group=cameras.filter(c=>!area||c[3]===area);page=0;size=area?group.length<=4?4:9:cameras.length;render()};
 $('play').onclick=()=>{
- firstVisible.disconnect();
- playing=true;
- controls();
  $('message').textContent='映像下の名前で拡大・縮小';
  for(const p of players.values()){p.mute();p.playVideo()}
  document.querySelectorAll('.screen:not(:has(iframe))').forEach(mount);
