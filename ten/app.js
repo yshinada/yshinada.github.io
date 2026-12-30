@@ -2,6 +2,8 @@ const el=id=>document.getElementById(id);
 for(const [id,count] of [['month',12],['day',31]]){
   for(let n=1;n<=count;n++) el(id).add(new Option(n,n));
 }
+el('month').value='10';
+el('day').value='21';
 el('help').onclick=()=>el('info').showModal();
 el('close').onclick=()=>el('info').close();
 el('back').onclick=()=>{
@@ -32,8 +34,8 @@ function read(birth,today){
   el('status').textContent=pos<2?'現在、年の天中殺'+(pos+1)+'年目です':pos===2?'今年は天中殺明けの年です':'現在、年の天中殺ではありません';
   el('period').textContent=(pos<2?'期間　':'次回　')+date(term(first))+' 〜 '+date(term(first+2)-DAY);
   el('monthly').textContent='月の天中殺　'+date(from)+' 〜 '+date(to-DAY)+(today>=from&&today<to?'（期間中）':'');
-  const start=pos===1?current-1:current;
-  el('years').innerHTML=Array.from({length:12},(_,i)=>{
+  const start=current-12;
+  el('years').innerHTML=Array.from({length:25},(_,i)=>{
     const year=start+i,p=phase(year);
     return '<div class="'+(p<2?'active':p===2?'after':'')+(year===current?' now':'')+'"><b>'+year+'年'+(year===current?'・今年':'')+'</b>'+(['天中殺 1年目','天中殺 2年目','天中殺明け'][p]||'通常期')+'</div>';
   }).join('');

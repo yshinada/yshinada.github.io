@@ -35,7 +35,7 @@ article{width:min(100% - 40px,980px);margin:16px auto 70px}
 h2{font-size:22px;line-height:1.5}
 article>h2{margin:38px 0 16px}
 #status{font-size:19px;color:#5637ab;margin-bottom:6px}
-#years,.columns{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+#years,.columns{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 #years div{border-radius:14px;background:#f6f5fb;padding:16px 2px;text-align:center;font-size:14px}
 #years b{display:block;font-size:17px}
 #years .active{background:#e6dcff;color:#5131a6}
