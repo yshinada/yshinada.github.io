@@ -1,4 +1,20 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>連絡帳｜2週間天気と山の手高校前のバス</title>
+<script>
+const systemDark=matchMedia('(prefers-color-scheme: dark)')
+let chosenTheme
+try{chosenTheme=localStorage.getItem('home.theme')}catch{}
+function applyTheme(){
+ const dark=chosenTheme?chosenTheme==='dark':systemDark.matches
+ document.documentElement.classList.toggle('dark',dark)
+ const toggle=document.getElementById('themeToggle')
+ if(toggle){
+  toggle.setAttribute('aria-pressed',String(dark))
+  toggle.title=dark?'ライトモードに変更':'ダークモードに変更'
+ }
+}
+applyTheme()
+systemDark.addEventListener('change',applyTheme)
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5f6;color:#152640;font:15px "Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums}main{width:94%;max-width:1390px;min-width:1050px;margin:auto;padding-bottom:26px}header,nav,.flex,.next,h2,footer{display:flex;align-items:center;gap:14px}header{height:82px}h1,h2,h3{margin:0}h1{font-size:26px}h2{font-size:23px}h3{font-size:17px}.push{margin-left:auto}time,strong,.row b,.row span{font-family:Arial,sans-serif;font-weight:700}time{font-size:36px;letter-spacing:1px;border-left:1px solid #ccd3dc;padding-left:19px}section,article{background:white;border:1px solid #dce2e9;border-radius:16px;box-shadow:0 4px 14px #10234a06;padding:20px 23px}small,footer,a{color:#63738a;font-size:13px}a{text-underline-offset:4px}button,input{background:white;border:1px solid #d3dbe5;color:inherit;padding:8px 13px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600}button:hover{background:#e7eff6}.day{border-left:1px solid #e1e7ec;font-weight:600}.day:first-child{border:0}.day svg{display:block;margin:8px auto 3px}.hot,.sun{color:#dc504b}.cold,.sat{color:#286ed2}.temp{margin:7px 0;font:bold 20px Arial}.temp i{color:#c5ccd6;font-size:15px;margin:0 3px}.rain{color:#466580;font-size:13px}.rain svg{display:inline;vertical-align:middle;margin:0 5px 2px 0}nav{margin:12px 0 8px}nav button,nav input{padding-block:5px}#kind{font-weight:600;background:#e2e8ef;border-radius:6px;padding:6px 10px;font-size:13px}#cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{--c:#00877f;--p:#e1f5f1;border-top:5px solid var(--c);padding:9px 18px 10px}article+article{--c:#2564ce;--p:#e8f0ff}.next{margin:6px 0 3px;padding:5px 0;border-block:1px solid #dfe5ec}.tag,.row span{color:var(--c);background:var(--p);border-radius:7px;padding:6px 10px;font-weight:bold}.next strong{font-size:32px;line-height:1.1}.next .tag{padding:3px 8px}.next em{font-style:normal;font-weight:bold;font-size:20px;color:var(--c);margin-left:auto}.row{display:flex;flex-wrap:wrap;padding:2px 0 2px 48px;position:relative;gap:3px 5px;align-items:center;min-height:28px;border-bottom:1px solid #edf0f4}.row b{position:absolute;left:0;width:46px;font-size:16px}.row span{font-size:17px;line-height:21px;padding:1px 6px;min-width:35px;text-align:center}.row .past{background:#f2f4f7;color:#788599}.row .now{color:white;background:var(--c)}.row sup{font-size:10px;line-height:0;margin-left:2px}footer{margin-top:18px;flex-wrap:wrap}.note{font-size:13px;color:#526377;margin:5px 0 0}.symbol{color:var(--c);width:27px;height:27px}.flex{gap:8px}#days{font-size:17px;font-weight:600}#update{font-size:12px;padding:5px 9px}#week:has(>small){display:block;padding:42px}
 section{padding:12px 14px 14px;overflow-x:auto}
@@ -30,9 +46,43 @@ header a:hover{color:#004d46}
 #currentWeather strong{font-size:26px}
 #currentWeather svg{width:40px;height:38px}
 @media(max-width:1200px){header{gap:10px}#currentWeather{gap:5px;padding-left:10px}#currentWeather strong{font-size:23px}}
+#themeToggle{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;flex:none}
+#themeToggle svg{width:21px;height:21px}
+.dark .moonIcon,html:not(.dark) .sunIcon{display:none}
+.dark{color-scheme:dark;--line:#344358}
+.dark body{background:#101722;color:#e8eff8}
+.dark section,.dark article{background:#192332;border-color:var(--line)}
+.dark article{--c:#54dfca;--p:#153e40;border-top-color:var(--c)}
+.dark article+article{--c:#8ebaff;--p:#223d62}
+.dark :is(small,footer,a,.note,.rain){color:#b2c4da}
+.dark :is(header a,#board h3,#boardAuth a,#schedule h3,#scheduleLogin a){color:#62e1ce}
+.dark a:hover{color:white}
+.dark :is(input,button,#kind){background:#243348;border-color:#42536a}
+.dark button:hover{background:#364960}
+.dark :is(time,#currentWeather,.next,.row,.day){border-color:var(--line)}
+.dark #hours{background:#21344a}
+.dark :is(.hot,.sun){color:#ff928a}
+.dark :is(.cold,.sat){color:#8cbdff}
+.dark .row .past{background:#202d3e;color:#a0b1c6}
+.dark .row .now{color:#0c192a}
+.dark :is(nav>svg,.symbol) [fill="white"]{fill:#192332}.dark .symbol [stroke="white"]{stroke:#192332}
+.dark iframe{color-scheme:light;background:white;filter:invert(1) hue-rotate(180deg) contrast(.8);border-radius:8px}
+@media(max-width:1150px){header{gap:8px}header a{font-size:13px}time{font-size:32px;padding-left:12px}#days{font-size:15px}}
 </style>
 <main>
-<header><svg width="51" height="34" viewBox="0 0 52 34"><path d="M2 29L18 12L25 19L36 5L50 29" stroke="#00a69b" fill="none" stroke-width="4" stroke-linejoin="round"/></svg><h1>連絡帳</h1><a href="https://yshinada.github.io/sapporo/" target="_blank" rel="noopener">札幌・新千歳空港ライブカメラ ↗</a><div class="push" id="days"></div><time></time><div id="currentWeather" aria-label="山の手周辺の現在の気温と天気">— ℃</div></header>
+<header><svg width="51" height="34" viewBox="0 0 52 34"><path d="M2 29L18 12L25 19L36 5L50 29" stroke="#00a69b" fill="none" stroke-width="4" stroke-linejoin="round"/></svg><h1>連絡帳</h1><a href="https://yshinada.github.io/sapporo/" target="_blank" rel="noopener">札幌・新千歳空港ライブカメラ ↗</a><div class="push" id="days"></div><time></time><div id="currentWeather" aria-label="山の手周辺の現在の気温と天気">— ℃</div><button id="themeToggle" aria-label="ダークモード" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="moonIcon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+<g class="sunIcon" stroke="#ffd37b"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+</svg></button></header>
+<script>
+applyTheme()
+document.getElementById('themeToggle').onclick=()=>{
+ chosenTheme=document.documentElement.classList.contains('dark')?'light':'dark'
+ applyTheme()
+ try{localStorage.setItem('home.theme',chosenTheme)}catch{}
+}
+</script>
 <section id="board" aria-label="掲示板">
 <div><h3>掲示板</h3><small>メンバー限定</small></div>
 <div id="boardAuth"><small id="boardState">掲示板を読み込んでいます…</small>
