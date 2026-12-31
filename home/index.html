@@ -26,9 +26,13 @@ header a:hover{color:#004d46}
 #scheduleLogin{padding:8px 0}
 #scheduleLogin a{color:#00786d;font-weight:600;margin-right:12px}
 #scheduleLogin button{font-size:13px;padding:5px 9px}
+#currentWeather{display:flex;align-items:center;gap:7px;border-left:1px solid #ccd3dc;padding-left:14px;white-space:nowrap;font-size:16px;font-weight:600}
+#currentWeather strong{font-size:26px}
+#currentWeather svg{width:40px;height:38px}
+@media(max-width:1200px){header{gap:10px}#currentWeather{gap:5px;padding-left:10px}#currentWeather strong{font-size:23px}}
 </style>
 <main>
-<header><svg width="51" height="34" viewBox="0 0 52 34"><path d="M2 29L18 12L25 19L36 5L50 29" stroke="#00a69b" fill="none" stroke-width="4" stroke-linejoin="round"/></svg><h1>連絡帳</h1><a href="https://yshinada.github.io/sapporo/" target="_blank" rel="noopener">札幌・新千歳空港ライブカメラ ↗</a><div class="push" id="days"></div><time></time></header>
+<header><svg width="51" height="34" viewBox="0 0 52 34"><path d="M2 29L18 12L25 19L36 5L50 29" stroke="#00a69b" fill="none" stroke-width="4" stroke-linejoin="round"/></svg><h1>連絡帳</h1><a href="https://yshinada.github.io/sapporo/" target="_blank" rel="noopener">札幌・新千歳空港ライブカメラ ↗</a><div class="push" id="days"></div><time></time><div id="currentWeather" aria-label="山の手周辺の現在の気温と天気">— ℃</div></header>
 <section id="board" aria-label="掲示板">
 <div><h3>掲示板</h3><small>メンバー限定</small></div>
 <div id="boardAuth"><small id="boardState">掲示板を読み込んでいます…</small>
@@ -149,8 +153,16 @@ function icon(c,isDay=1){
 async function weather(){
  $('#update').disabled=true
  try{
- const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.07&longitude=141.3&hourly=weather_code,temperature_2m,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=14',{signal:AbortSignal.timeout(12000)})
- const {daily:d,hourly:h}=await r.json()
+ const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.07&longitude=141.3&current=temperature_2m,weather_code,is_day&hourly=weather_code,temperature_2m,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=14',{signal:AbortSignal.timeout(12000)})
+ const {daily:d,hourly:h,current:now}=await r.json()
+ const live=$('#currentWeather')
+ if(Number.isFinite(now?.temperature_2m)&&Number.isFinite(now.weather_code)){
+  live.innerHTML='<strong>'+now.temperature_2m.toFixed(1)+'℃</strong>'+icon(now.weather_code,now.is_day)
+  live.title='山の手周辺　'+now.time.replace('T',' ')+' 時点（Open-Meteo）'
+ }else{
+  live.textContent='— ℃'
+  live.title='現在の天気を取得できませんでした'
+ }
  if(d.time[0]!==current||d.time.length<14)throw Error()
  const hours=Array.from({length:8},(_,i)=>{
   const j=i*3
@@ -163,9 +175,9 @@ async function weather(){
  $('#week').innerHTML=d.time.slice(0,14).map((s,i)=>'<div class="day"><div class="'+(day(s)===0||holidays[s]?'sun':day(s)===6?'sat':'')+'">'+(i===0?'今日':(+s.slice(5,7))+'/'+(+s.slice(8))+' '+ '日月火水木金土'[day(s)])+'</div>'+icon(d.weather_code[i])+'<div class="temp"><span class="hot">'+Math.round(d.temperature_2m_max[i])+'°</span><i>/</i><span class="cold">'+Math.round(d.temperature_2m_min[i])+'°</span></div><div class="rain">'+(d.precipitation_probability_max[i]??'—')+'%</div></div>').join('')
  $('#hours').innerHTML=hours
  $('#stamp').textContent=jst().slice(11,16)+' 更新'
- }catch{if(!$('.day')||$('#week').dataset.date!==current){$('#hours').innerHTML='';$('#week').innerHTML='<small>予報を取得できませんでした。「更新」で再試行できます。</small>';}$('#stamp').textContent='更新失敗'}
+ }catch{$('#currentWeather').textContent='— ℃';$('#currentWeather').title='現在の天気を取得できませんでした';if(!$('.day')||$('#week').dataset.date!==current){$('#hours').innerHTML='';$('#week').innerHTML='<small>予報を取得できませんでした。「更新」で再試行できます。</small>';}$('#stamp').textContent='更新失敗'}
  $('#week').dataset.date=current;$('#update').disabled=false
 }
-$('#update').onclick=weather;render();weather();setInterval(render,1000);setInterval(weather,1800000)
+$('#update').onclick=weather;render();weather();setInterval(render,1000);setInterval(weather,900000)
 fetch('https://holidays-jp.github.io/api/v1/date.json').then(r=>r.json()).then(h=>{Object.assign(holidays,h);last='';render()}).catch(()=>{})
 </script></html>
