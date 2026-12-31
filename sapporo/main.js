@@ -39,9 +39,9 @@ function icon(name){
 document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 function theme(light){
  document.documentElement.classList.toggle('light',light);
- $('theme').innerHTML=icon(light?'moon':'sun');
+ $('theme').innerHTML=icon(light?'moon':'sun')+'テーマ';
  $('theme').title=light?'ダークモード':'ライトモード';
- $('theme').setAttribute('aria-label',$('theme').title);
+ $('theme').setAttribute('aria-label','テーマを'+$('theme').title+'に切り替え');
 }
 theme(localStorage.camTheme==='light');
 $('theme').onclick=()=>{const light=!document.documentElement.classList.contains('light');theme(light);localStorage.camTheme=light?'light':'dark'};

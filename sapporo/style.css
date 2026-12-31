@@ -17,7 +17,7 @@ button:hover,a:hover{color:var(--accent);background:var(--tint)}
 .clock{border-left:1px solid var(--line);padding-left:22px}
 time{font:600 21px Arial;font-variant-numeric:tabular-nums}
 #date,footer{color:var(--muted);font-size:13px}
-#theme{padding:8px}
+#theme{padding:0 8px;gap:5px;border:1px solid var(--line);font-size:14px}
 nav{min-height:54px}
 .area{gap:6px;font-weight:600}
 select{padding:6px 0}
@@ -68,7 +68,7 @@ main[data-size="1"] .screen{height:calc(100svh - 290px);min-height:220px;aspect-
 footer{padding:10px;flex-wrap:wrap}#message{order:3;width:100%}
 }
 @media(max-width:540px){
-nav{font-size:12px}.area{gap:1px}.area svg{display:none}
+#theme{font-size:12px;padding:0 5px}nav{font-size:12px}.area{gap:1px}.area svg{display:none}
 #play{min-width:0}.actions{gap:4px}#mute,#play{font-size:12px;padding:0 6px}
 main{gap:5px;padding:0 5px}
 .caption{padding:0 3px;height:34px}.caption .name{display:grid;text-align:left;gap:0;grid-template-columns:minmax(0,1fr);padding-left:3px}.name small{font-size:10px}
