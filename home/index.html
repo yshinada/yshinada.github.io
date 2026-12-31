@@ -128,10 +128,10 @@ function schedule(s){
 }
 let last='',current='',follow=true
 function render(){
- const now=jst(),today=now.slice(0,10),clock=now.slice(11,19)
+ const now=jst(),today=now.slice(0,10),clock=now.slice(11,16)
  $('time').textContent=clock
  if(today!==current){current=today;if(follow)date.value=today;$('#days').textContent=today.slice(0,4)+'年'+label(today);if(last)weather()}
- const s=date.value||today,key=s+today+clock.slice(0,5)
+ const s=date.value||today,key=s+today+clock
  if(last===key)return
  last=key
  const {list,kind}=schedule(s),minute=+clock.slice(0,2)*60+ +clock.slice(3,5)
