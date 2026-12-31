@@ -80,7 +80,7 @@ main.playing .caption .name{display:flex}
 main.playing[data-size="13"]{grid-template-columns:repeat(20,minmax(0,1fr));--rows:3!important}
 main.playing[data-size="13"] article:nth-child(n){grid-column:span 4}
 main.playing[data-size="13"] article:nth-child(n+6){grid-column:span 5}
-main.playing[data-size="13"] article .screen{height:auto;aspect-ratio:16/9}
+main.playing[data-size="13"] article .screen{width:100%;height:auto;aspect-ratio:16/9}
 }
 @media(max-width:850px) and (min-width:541px){
 main:not([data-size="1"]) article:nth-child(n){grid-column:span 6}
