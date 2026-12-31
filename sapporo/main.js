@@ -4,7 +4,7 @@ const cameras=[
  ['JR札幌駅','HTB','gaNLXSEUVRw',1],
  ['札幌市中央区','STV','z3OUPSoABJk',1],
  ['創世スクエア','SODANE','kfIQBC0hrII',1],
- ['すすきの交差点','SODANE','T8K4Lp_AY9s',2],
+ ['北区・北24条通','北24条通ライブカメラ','2eeTIBsCurE',3],
  ['狸小路8丁目','北海道暮らし','TPIzbMwlrOI',2],
  ['国道36号・創成川','技研工房','6DhFMy_i8bg',2],
  ['札幌新道・石狩街道','札幌新道・石狩街道交差点ライブカメラ','_qSQr_2VOE4',3],
